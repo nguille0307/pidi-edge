@@ -1,5 +1,13 @@
 {
  "files": {
+  "docs/demo.html": {
+   "lab_path": "experiments/neural_edge_pidi/demo.html",
+   "lab_sha256": "644742d15b64d7ad07743eb403c2ea1296556f2390a51e9d193177f01a29c12c",
+   "lab_tracked": true,
+   "public_sha256": "644742d15b64d7ad07743eb403c2ea1296556f2390a51e9d193177f01a29c12c",
+   "redacted": false,
+   "substitutions": []
+  },
   "experiments/neural_edge_pidi/README.md": {
    "lab_path": "experiments/neural_edge_pidi/README.md",
    "lab_sha256": "9b6431ba5c5c8c636f61edd3252288a16da268c0376ef5e76b6d9e56d3e1c18b",
@@ -786,7 +794,7 @@
    ]
   }
  },
- "lab_commit": "1d47fd0eea098e16e0462e2ff0a00031a55f8cdc",
+ "lab_commit": "54dcdb281e91b7123e659b9c4584d1e59b2d0a64",
  "substitutions": [
   [
    "kernelft_model_lab",

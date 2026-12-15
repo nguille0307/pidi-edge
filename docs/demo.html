@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PiDi-Edge · demo pixel art</title>
+<style>
+:root{--bg:#f7f6f2;--card:#ffffff;--ink:#1d1d1b;--muted:#6b6a64;--line:#d8d6cc;--accent:#534AB7}
+@media (prefers-color-scheme:dark){:root{--bg:#17171a;--card:#202024;--ink:#ecebe6;--muted:#a3a29b;--line:#3a3a40;--accent:#AFA9EC}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;display:flex;justify-content:center;padding:24px}
+main{width:100%;max-width:760px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px 24px}
+h1{font-size:18px;font-weight:500;margin:0 0 4px}
+#ttl{font-size:15px;font-weight:500;margin-top:10px}
+canvas{width:100%;display:block;margin:10px 0;image-rendering:pixelated}
+#cap{font-size:14px;color:var(--muted);line-height:1.6;min-height:70px}
+.row{display:flex;align-items:center;gap:8px;margin-top:10px;flex-wrap:wrap}
+button{font:inherit;font-size:13px;padding:6px 14px;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--muted)}
+.pill{width:10px;height:10px;border-radius:50%;background:var(--line);display:inline-block;cursor:pointer}
+.pill.on{background:var(--accent)}
+.note{font-size:12px;color:var(--muted);margin-top:10px}
+</style>
+</head>
+<body>
+<main>
+<h1>PiDi-Edge, paso a paso</h1>
+<div class="note" style="margin-top:0">Pesos ilustrativos elegidos a mano: muestra el flujo de datos, no la salida real del modelo entrenado.</div>
+<div id="ttl"></div>
+<canvas id="cv"></canvas>
+<div id="cap"></div>
+<div class="row">
+<button id="prev">← Anterior</button>
+<button id="play">Pausa</button>
+<button id="next">Siguiente →</button>
+<span id="pills" style="display:flex;gap:7px;margin-left:8px"></span>
+</div>
+</main>
+<script>
+const N=32,W=680,H=330,cv=document.getElementById('cv'),dpr=window.devicePixelRatio||1;
+cv.width=W*dpr;cv.height=H*dpr;const ctx=cv.getContext('2d');ctx.scale(dpr,dpr);
+const F=getComputedStyle(document.body).fontFamily;
+const ink=()=>getComputedStyle(document.body).color;
+const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+const img=[];
+for(let y=0;y<N;y++)for(let x=0;x<N;x++){
+ let c=y<10?'#6fb7e9':'#8fcbef';
+ if(Math.hypot(x-25,y-6)<3.6)c='#f6cf48';
+ const hill=21+Math.round(2*Math.sin(x/4.5));
+ if(y>=hill)c=y>=27?'#3f7f36':'#5aa64a';
+ if(x>=21&&x<=22&&y>=18&&y<=hill+1)c='#6b4226';
+ if(Math.hypot(x-21.5,y-15)<3.8)c=(x+y)%3?'#2f7d3a':'#3a9346';
+ if(x>=6&&x<=15&&y>=16&&y<=25)c='#e8d2a6';
+ if(y>=10&&y<=15&&Math.abs(x-10.5)<=(y-10)+1.2)c='#c0453a';
+ if(x>=9&&x<=11&&y>=21&&y<=25)c='#7a4a2a';
+ if(x>=13&&x<=14&&y>=18&&y<=19)c='#ffe27a';
+ img.push(hex(c));
+}
+const gray=new Float32Array(img.map(([r,g,b])=>(0.299*r+0.587*g+0.114*b)/255));
+const at=(a,n,x,y)=>a[Math.min(n-1,Math.max(0,y))*n+Math.min(n-1,Math.max(0,x))];
+const ring=[[-1,-1],[0,-1],[1,-1],[1,0],[1,1],[0,1],[-1,1],[-1,0]];
+const wx=ring.map(([dx,dy])=>dx*(dy?1:2)),wy=ring.map(([dx,dy])=>dy*(dx?1:2));
+function norm(o){const s=Array.from(o).sort((a,b)=>a-b);const m=s[Math.floor(s.length*0.98)]||1;for(let i=0;i<o.length;i++)o[i]=Math.min(1,o[i]/m);return o}
+function pdc(a,n,t){const o=new Float32Array(n*n);
+ for(let y=0;y<n;y++)for(let x=0;x<n;x++){const c=at(a,n,x,y);let rx=0,ry=0,s=0;
+  for(let i=0;i<8;i++){const[dx,dy]=ring[i],v=at(a,n,x+dx,y+dy);let d;
+   if(t==='cd'){s+=v-c;continue}
+   if(t==='cv')d=v;
+   if(t==='ad'){const[ex,ey]=ring[(i+1)%8];d=v-at(a,n,x+ex,y+ey)}
+   if(t==='rd')d=at(a,n,x+2*dx,y+2*dy)-v;
+   rx+=wx[i]*d;ry+=wy[i]*d}
+  o[y*n+x]=t==='cd'?Math.abs(s):Math.hypot(rx,ry)}
+ return norm(o)}
+function pool(a,n){const m=n/2,o=new Float32Array(m*m);for(let y=0;y<m;y++)for(let x=0;x<m;x++)o[y*m+x]=Math.max(a[2*y*n+2*x],a[2*y*n+2*x+1],a[(2*y+1)*n+2*x],a[(2*y+1)*n+2*x+1]);return o}
+function blur(a,n){const o=new Float32Array(n*n);for(let y=0;y<n;y++)for(let x=0;x<n;x++){let s=0;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)s+=at(a,n,x+dx,y+dy)*(dx||dy?1:4);o[y*n+x]=s/12}return o}
+function side(a,n){const o=new Float32Array(n*n);for(let y=0;y<n;y++)for(let x=0;x<n;x++){let s=0,c=0;for(const d of[5,7,9,11])for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){if(!dx&&!dy)continue;s+=at(a,n,x+dx*d,y+dy*d);c++}o[y*n+x]=0.75*a[y*n+x]+0.25*s/c}const b=blur(o,n);for(let i=0;i<n*n;i++)o[i]*=1/(1+Math.exp(-8*(b[i]-0.2)));return norm(o)}
+function up(a,n){if(n===N)return a;const o=new Float32Array(N*N),r=n/N;for(let y=0;y<N;y++)for(let x=0;x<N;x++){let fx=Math.max(0,Math.min(n-1,(x+0.5)*r-0.5)),fy=Math.max(0,Math.min(n-1,(y+0.5)*r-0.5));const x0=Math.floor(fx),y0=Math.floor(fy),x1=Math.min(n-1,x0+1),y1=Math.min(n-1,y0+1),tx=fx-x0,ty=fy-y0;o[y*N+x]=(a[y0*n+x0]*(1-tx)+a[y0*n+x1]*tx)*(1-ty)+(a[y1*n+x0]*(1-tx)+a[y1*n+x1]*tx)*ty}return o}
+const T=['cd','ad','rd','cv'],maps=T.map(t=>pdc(gray,N,t)),stem=maps[0];
+const s1=new Float32Array(N*N);for(let i=0;i<N*N;i++)s1[i]=(maps[0][i]+maps[1][i]+maps[2][i]+maps[3][i])/4;
+const st=[norm(s1)];for(let k=1;k<4;k++){const n=N>>(k-1);st.push(norm(blur(pool(st[k-1],n),n/2)))}
+const sides=st.map((a,k)=>side(a,N>>k)),ups=sides.map((a,k)=>up(a,N>>k));
+const FW=[0.6,0.22,0.12,0.06],fused=new Float32Array(N*N);for(let i=0;i<N*N;i++)fused[i]=FW[0]*ups[0][i]+FW[1]*ups[1][i]+FW[2]*ups[2][i]+FW[3]*ups[3][i];
+const stops=[[0,[16,19,28]],[0.4,[92,42,110]],[0.7,[224,102,58]],[1,[255,236,170]]];
+const lut=[...Array(8)].map((_,q)=>{const v=q/7;for(let i=1;i<stops.length;i++)if(v<=stops[i][0]+1e-9){const[a,ca]=stops[i-1],[b,cb]=stops[i],t=(v-a)/(b-a);return`rgb(${ca.map((c,j)=>Math.round(c+(cb[j]-c)*t)).join(',')})`}});
+const cm=v=>lut[Math.round(Math.max(0,Math.min(1,v))*7)];
+const gm=v=>{const g=Math.round(v*255);return`rgb(${g},${g},${g})`};
+function cells(n,x0,y0,size,col,reveal=n*n){const c=size/n,g=c>=8?1:0;ctx.fillStyle='#0b0d14';ctx.fillRect(x0,y0,size,size);for(let i=0;i<Math.min(reveal,n*n);i++){ctx.fillStyle=col(i);ctx.fillRect(x0+(i%n)*c,y0+Math.floor(i/n)*c,c-g,c-g)}}
+const rgbCol=i=>`rgb(${img[i].join(',')})`;
+function label(s,x,y,al='center',sz=12){ctx.fillStyle=ink();ctx.font=`${sz}px ${F}`;ctx.textAlign=al;ctx.textBaseline='middle';ctx.fillText(s,x,y)}
+function box(x,y,w,h,c,lw=2){ctx.strokeStyle=c;ctx.lineWidth=lw;ctx.strokeRect(x,y,w,h)}
+const X4=[20,186,352,518];
+const tint=(v,ch)=>{const lo=v*0.15|0;return ch===0?`rgb(${v},${lo},${lo})`:ch===1?`rgb(${lo},${v},${lo})`:`rgb(${lo},${lo},${v})`};
+const steps=[
+{t:'Entrada',c:'Una imagen de 32×32 píxeles entra a la red. El modelo recibe los 3 canales RGB; en esta demo los mezclamos en uno (luminancia) para que se vea claro.',dur:3200,draw(p){
+ cells(N,20,40,256,rgbCol,Math.floor(Math.min(1,p*1.7)*N*N));label('entrada RGB · 32×32',148,310);
+ const rv=Math.floor(Math.max(0,(p-0.45)/0.55)*N*N);
+ ['R','G','B'].forEach((n,ch)=>{const x=404+ch*92;cells(N,x,40,84,i=>tint(img[i][ch],ch),rv);label(n,x+42,136)});
+ cells(N,496,170,84,i=>gm(gray[i]),rv);label('mezcla (gris)',538,266);
+}},
+{t:'Stem: convolución de diferencia central (cd)',c:'Una ventana 3×3 recorre la imagen. En cada posición resta el píxel central a sus 8 vecinos y suma: lo plano da 0, los cambios bruscos dan valores altos. El mapa de la derecha se llena píxel a píxel.',dur:6500,draw(p){
+ const pos=Math.min(N*N-1,Math.floor(p*N*N)),x=pos%N,y=Math.floor(pos/N);
+ cells(N,20,40,256,i=>gm(gray[i]));box(20+(x-1)*8,40+(y-1)*8,24,24,'#ffd34d');
+ for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){ctx.fillStyle=gm(at(gray,N,x+dx,y+dy));ctx.fillRect(301+(dx+1)*26,96+(dy+1)*26,25,25)}
+ box(327,122,25,25,'#ffd34d');label('Σ (xᵢ − x_c)',340,195);label('= '+stem[pos].toFixed(2),340,215);
+ cells(N,404,40,256,i=>cm(stem[i]),pos+1);label('entrada (gris)',148,310);label('salida del stem',532,310);
+}},
+{t:'Los cuatro tipos de PDC',c:'Cada bloque usa una de cuatro diferencias: con el centro (cd), entre vecinos contiguos del anillo (ad), entre el anillo exterior 5×5 y el interior (rd), o una convolución normal (cv). Cada etapa repite el patrón cd → ad → rd → cv.',dur:5000,draw(p,ms){
+ const rv=Math.floor(Math.min(1,p*1.3)*N*N),i=Math.floor(ms/300)%8,[dx,dy]=ring[i];
+ const names=['cd · central','ad · angular','rd · radial 5×5','cv · normal'];
+ T.forEach((t,k)=>{const x=X4[k];cells(N,x,40,128,j=>cm(maps[k][j]),rv);label(names[k],x+64,280);
+  const gx=x+29,gy=190,c=14;ctx.fillStyle='#0b0d14';ctx.fillRect(gx,gy,70,70);
+  for(let a=0;a<5;a++)for(let b=0;b<5;b++){ctx.fillStyle=(Math.abs(a-2)<=1&&Math.abs(b-2)<=1)?'#2a3044':'#1a1e2b';ctx.fillRect(gx+b*c,gy+a*c,c-1,c-1)}
+  let A,B=null;if(t==='cv')A=[dx,dy];if(t==='cd'){A=[dx,dy];B=[0,0]}if(t==='ad'){A=[dx,dy];B=ring[(i+1)%8]}if(t==='rd'){A=[2*dx,2*dy];B=[dx,dy]}
+  const cen=([u,v])=>[gx+(u+2)*c+c/2-0.5,gy+(v+2)*c+c/2-0.5];
+  ctx.fillStyle='#ffd34d';ctx.fillRect(gx+(A[0]+2)*c,gy+(A[1]+2)*c,c-1,c-1);
+  if(B){ctx.fillStyle='#5fb4ff';ctx.fillRect(gx+(B[0]+2)*c,gy+(B[1]+2)*c,c-1,c-1);const p1=cen(A),p2=cen(B);ctx.strokeStyle='#ffffff';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(p1[0],p1[1]);ctx.lineTo(p2[0],p2[1]);ctx.stroke()}
+ });
+ label('amarillo − azul = diferencia que pondera el filtro',340,314);
+}},
+{t:'Etapas y maxpool',c:'Al entrar en las etapas 2, 3 y 4, un maxpool 2×2 se queda con el valor más alto de cada bloque: la resolución baja a la mitad y los canales se duplican. Las etapas profundas ven más contexto con menos detalle.',dur:7000,draw(p){
+ const lab=[['Etapa 1','32×32 · C'],['Etapa 2','16×16 · 2C'],['Etapa 3','8×8 · 4C'],['Etapa 4','4×4 · 4C']];
+ st.forEach((a,k)=>{const n=N>>k,q=Math.max(0,Math.min(1,(p-k/4)*4));cells(n,X4[k],50,128,i=>cm(a[i]),Math.floor(q*n*n)+(q>=1?1:0));label(lab[k][0],X4[k]+64,198);label(lab[k][1],X4[k]+64,216);
+  if(k>0&&q>0&&q<1){const idx=Math.floor(q*n*n),cx=idx%n,cy=Math.floor(idx/n),c=128/(2*n);box(X4[k-1]+2*cx*c,50+2*cy*c,2*c,2*c,'#ffd34d');box(X4[k]+cx*(128/n),50+cy*(128/n),128/n,128/n,'#ffd34d')}});
+ [0,1,2].forEach(k=>label('→',X4[k]+147,114,'center',16));
+ label('maxpool 2×2: de cada bloque de 4 píxeles sobrevive el mayor',340,262);
+}},
+{t:'Salida lateral: CDCM + CSAM',c:'Cada etapa tiene su salida lateral. CDCM suma 4 convoluciones dilatadas (5, 7, 9, 11): mira lejos sin perder resolución. CSAM calcula una máscara de atención entre 0 y 1 que apaga el ruido. Una 1×1 deja un solo canal.',dur:6000,draw(p){
+ const pos=Math.min(N*N-1,Math.floor(p*N*N)),x=pos%N,y=Math.floor(pos/N);
+ cells(N,20,40,256,i=>cm(st[0][i]));
+ const cols=['#5fb4ff','#7ee08a','#ffd34d','#ff7a5c'];
+ [5,7,9,11].forEach((d,k)=>{for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){if(!dx&&!dy)continue;const u=x+dx*d,v=y+dy*d;if(u<0||v<0||u>=N||v>=N)continue;box(20+u*8,40+v*8,8,8,cols[k],1.5)}});
+ box(20+x*8,40+y*8,8,8,'#ffffff',2);
+ cells(N,404,40,256,i=>cm(sides[0][i]),pos+1);
+ label('etapa 1 + toques dilatados',148,310);label('salida lateral 1',532,310);
+ [5,7,9,11].forEach((d,k)=>{ctx.fillStyle=cols[k];ctx.fillRect(296,110+k*24,10,10);label('d = '+d,314,115+k*24,'left')});
+}},
+{t:'Reescalar al tamaño original',c:'Las 4 salidas laterales se reescalan con interpolación bilineal a 32×32. Los lados profundos quedan borrosos pero marcan los contornos grandes; el lado 1 conserva el detalle fino.',dur:4000,draw(p){
+ const a=Math.min(1,Math.max(0,(p-0.2)/0.6));
+ sides.forEach((s,k)=>{const n=N>>k;cells(n,X4[k],50,128,i=>cm(s[i]));ctx.globalAlpha=a;cells(N,X4[k],50,128,i=>cm(ups[k][i]));ctx.globalAlpha=1;label('lado '+(k+1),X4[k]+64,198);label(k?'↑ ×'+(1<<k):'ya en 32×32',X4[k]+64,216)});
+ label(a<1?'bloques → interpolación bilineal':'todos a 32×32, listos para fusionar',340,262);
+}},
+{t:'Fusión y sigmoide',c:'Una convolución 1×1 suma los 4 lados con pesos aprendidos (empiezan en ¼; aquí, ilustrativos, el lado 1 pesa más), y la sigmoide convierte el resultado en probabilidad de borde entre 0 y 1. Ese mapa es el que se compara con las anotaciones humanas (ODS/OIS).',dur:5000,draw(p){
+ ups.forEach((u,k)=>{const y=20+k*76;cells(N,20,y,64,i=>cm(u[i]));label('lado '+(k+1),116,y+24);label('w = '+FW[k],116,y+42);
+  ctx.strokeStyle=ink();ctx.globalAlpha=0.6;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(150,y+32);ctx.lineTo(186,163);ctx.stroke();ctx.globalAlpha=1});
+ ctx.strokeStyle=ink();ctx.lineWidth=1;ctx.strokeRect(188,141,60,44);label('Σ wᵢ·ladoᵢ',218,163);
+ const sx=270,sy=110,sw=110,sh=100;ctx.strokeRect(sx,sy,sw,sh);ctx.beginPath();for(let i=0;i<=sw;i++){const z=(i/sw-0.5)*12,v=1/(1+Math.exp(-z));if(i)ctx.lineTo(sx+i,sy+sh-v*sh);else ctx.moveTo(sx,sy+sh-v*sh)}ctx.stroke();label('sigmoide',sx+sw/2,sy+sh+16);
+ const zi=Math.min(1,p*1.2),z=(zi-0.5)*12;ctx.fillStyle='#ffd34d';ctx.beginPath();ctx.arc(sx+zi*sw,sy+sh-sh/(1+Math.exp(-z)),4,0,7);ctx.fill();
+ label('→',395,163,'center',16);
+ const k=1+p*11;cells(N,404,40,256,i=>cm(1/(1+Math.exp(-k*(fused[i]-0.42)))));label('mapa de bordes final',532,310);
+ if(p>0.6){ctx.globalAlpha=Math.min(1,(p-0.6)/0.3);cells(N,286,250,48,rgbCol);label('entrada',310,310);ctx.globalAlpha=1}
+}}
+];
+let step=0,t0=Date.now(),playing=true;
+const pills=document.getElementById('pills');
+steps.forEach((_,i)=>{const s=document.createElement('span');s.className='pill';s.title='Paso '+(i+1);s.onclick=()=>go(i);pills.appendChild(s)});
+function ui(){const S=steps[step];document.getElementById('ttl').textContent=`${step+1}/${steps.length} · ${S.t}`;document.getElementById('cap').textContent=S.c;[...pills.children].forEach((e,i)=>e.classList.toggle('on',i===step));document.getElementById('play').textContent=playing?'Pausa':'Reproducir'}
+function go(s){step=(s+steps.length)%steps.length;t0=Date.now();ui()}
+document.getElementById('prev').onclick=()=>go(step-1);
+document.getElementById('next').onclick=()=>go(step+1);
+document.getElementById('play').onclick=()=>{playing=!playing;if(playing&&Date.now()-t0>steps[step].dur)go(step+1);ui()};
+function frame(){const S=steps[step],ms=Date.now()-t0,p=Math.min(1,ms/S.dur);ctx.clearRect(0,0,W,H);try{S.draw(p,ms)}catch(e){console.error(e)}if(playing&&ms>S.dur+3000)go(step+1)}
+ui();frame();setInterval(frame,33);
+</script>
+</body>
+</html>

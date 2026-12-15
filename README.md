@@ -43,6 +43,7 @@ source there or in `external_numbers.json` (values quoted from other papers).
 | `experiments/neural_edge_pidi/splits/` | frozen split manifests with per-file SHA-256 (no images) |
 | `experiments/neural_edge_pidi/records/` | validation-stage scores, decisions, training verification and counts |
 | `experiments/neural_edge_pidi/test/` | test lock, results, latency, rival-map hashes, weight hashes, counts |
+| `docs/demo.html` | animated pixel-art walk-through of the data flow (open in a browser; Spanish; hand-picked illustrative weights, not the trained model) |
 | `PROVENANCE.json` | lab SHA-256 of every copied file and the two text substitutions applied |
 
 Datasets (BSDS500, BIPEDv2, UDED, PASCAL-Context/VOC 2010) are not redistributed; the
