@@ -1,0 +1,55 @@
+{
+  "code_manifest_ok": true,
+  "fetched_at": "2026-12-12T13:17:36.608407+00:00",
+  "files": 26,
+  "gpu": "Tesla T4",
+  "hashes_ok": true,
+  "kind": "e3",
+  "runs": [
+    {
+      "amp": true,
+      "final_loss": 0.3611144071817398,
+      "name": "small_ema_10k",
+      "parameters": 183763,
+      "peak_memory_mb": 1063,
+      "resumed_from": 1500,
+      "seconds": 1181.8,
+      "steps": 10000,
+      "steps_per_second": 7.356
+    },
+    {
+      "amp": true,
+      "final_loss": 0.3712107986211777,
+      "name": "small_ema_30k",
+      "parameters": 183763,
+      "peak_memory_mb": 1007,
+      "resumed_from": null,
+      "seconds": 4078.5,
+      "steps": 30000,
+      "steps_per_second": 7.356
+    },
+    {
+      "amp": true,
+      "final_loss": 0.37681424856185913,
+      "name": "small_ema_30k_full",
+      "parameters": 183763,
+      "peak_memory_mb": 1007,
+      "resumed_from": null,
+      "seconds": 4484.4,
+      "steps": 30000,
+      "steps_per_second": 6.69
+    },
+    {
+      "amp": true,
+      "final_loss": 0.34385965049266815,
+      "name": "small_ema_60k",
+      "parameters": 183763,
+      "peak_memory_mb": 1063,
+      "resumed_from": 34250,
+      "seconds": 3416.2,
+      "steps": 60000,
+      "steps_per_second": 7.603
+    }
+  ],
+  "target": "runs/neural_edge_pidi/train/e3/output_20261212T131736Z"
+}

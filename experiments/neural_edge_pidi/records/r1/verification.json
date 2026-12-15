@@ -1,0 +1,44 @@
+{
+  "code_manifest_ok": true,
+  "fetched_at": "2026-12-13T05:30:22.755268+00:00",
+  "files": 20,
+  "gpu": "Tesla T4",
+  "hashes_ok": true,
+  "kind": "r1",
+  "runs": [
+    {
+      "amp": true,
+      "final_loss": 0.35309271901845934,
+      "name": "r_bsds_voc11_40k",
+      "parameters": 183763,
+      "peak_memory_mb": 1060,
+      "resumed_from": null,
+      "seconds": 6033.6,
+      "steps": 40000,
+      "steps_per_second": 6.659
+    },
+    {
+      "amp": true,
+      "final_loss": 0.3164259731769562,
+      "name": "r_bsds_voc21_40k",
+      "parameters": 183763,
+      "peak_memory_mb": 1062,
+      "resumed_from": 24500,
+      "seconds": 2248.7,
+      "steps": 40000,
+      "steps_per_second": 6.979
+    },
+    {
+      "amp": true,
+      "final_loss": 0.41117238998413086,
+      "name": "r_biped_40k",
+      "parameters": 183763,
+      "peak_memory_mb": 1007,
+      "resumed_from": null,
+      "seconds": 5195.0,
+      "steps": 40000,
+      "steps_per_second": 7.7
+    }
+  ],
+  "target": "runs/neural_edge_pidi/train/r1/output_20261213T053022Z"
+}

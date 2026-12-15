@@ -1,0 +1,45 @@
+{
+  "baseline": "runs/neural_edge_pidi/train/diag/output_20261211T183615Z::small_nocrisp/state_010000",
+  "candidate": "runs/neural_edge_pidi/train/e2/output_20261212T053447Z::small_voc12/state_010000",
+  "decision": "reject",
+  "reasons": {
+    "guards_ok": true,
+    "target_gain_ok": false
+  },
+  "sets": {
+    "biped2_val": {
+      "ci95": [
+        -0.0037616632703923207,
+        7.103207748976702e-05
+      ],
+      "delta": -0.0018913630276113924,
+      "images": 40,
+      "ods_a": 0.8565241586020869,
+      "ods_b": 0.8546327955744755,
+      "resamples": 1000
+    },
+    "bsds_val": {
+      "ci95": [
+        -0.00542888588852723,
+        0.0033840983326318833
+      ],
+      "delta": -0.0011367484665211203,
+      "images": 100,
+      "ods_a": 0.7369145504817188,
+      "ods_b": 0.7357778020151977,
+      "resamples": 1000
+    },
+    "uded_dev": {
+      "ci95": [
+        -0.009391313425408058,
+        0.007473678029872138
+      ],
+      "delta": -0.0010703892847944152,
+      "images": 25,
+      "ods_a": 0.7690197616036297,
+      "ods_b": 0.7679493723188353,
+      "resamples": 1000
+    }
+  },
+  "target": "bsds_val"
+}

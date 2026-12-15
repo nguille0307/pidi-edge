@@ -1,0 +1,13 @@
+{
+ "0.807": "PiDiNet paper (Su et al., ICCV 2021), Table 5: PiDiNet BSDS ODS",
+ "0.800": "PiDiNet paper, Table 5: PiDiNet-L BSDS ODS",
+ "0.798": "PiDiNet paper, Table 5: PiDiNet-Small BSDS ODS",
+ "0.793": "PiDiNet paper, Table 5: PiDiNet-Small-L BSDS ODS",
+ "0.789": "PiDiNet paper, Table 5: PiDiNet-Tiny BSDS ODS",
+ "0.787": "PiDiNet paper, Table 5: PiDiNet-Tiny-L BSDS ODS",
+ "0.757": "PiDiNet paper, Table 3: PiDiNet trained on BSDS train only, BSDS val ODS",
+ "0.752": "PiDiNet paper, Table 3: PiDiNet-Small trained on BSDS train only, BSDS val ODS",
+ "0.747": "PiDiNet paper, Table 3: PiDiNet-Tiny trained on BSDS train only, BSDS val ODS",
+ "0.738": "PiDiNet paper, Table 3: vanilla-convolution baseline, BSDS val ODS",
+ "0.828": "TEED paper (Soria et al., ICCV-W 2023): UDED ODS"
+}

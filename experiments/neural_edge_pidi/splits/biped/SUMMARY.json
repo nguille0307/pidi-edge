@@ -1,0 +1,29 @@
+{
+  "test": {
+    "by_kind": {
+      "human": 50,
+      "procedural": 41,
+      "pseudo": 80
+    },
+    "records": 171,
+    "sha256": "913eb26bd0e3b2e4db5a24cae8ab8f83b1f2d321ea7006fe9b60896e5108916f"
+  },
+  "train": {
+    "by_kind": {
+      "human": 160,
+      "procedural": 411,
+      "pseudo": 640
+    },
+    "records": 1211,
+    "sha256": "ab41ebc1759a6f15c7d526502bdb287e347273c63e6b5404d571a44fd3abff49"
+  },
+  "validation": {
+    "by_kind": {
+      "human": 40,
+      "procedural": 48,
+      "pseudo": 80
+    },
+    "records": 168,
+    "sha256": "bc7e658c7c54843e3da1e769796562de8aec71a0b18758d93d17666ca6d53b32"
+  }
+}

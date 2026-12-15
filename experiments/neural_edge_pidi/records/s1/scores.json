@@ -1,0 +1,158 @@
+{
+  "s_e4_selfdistill/state_010000": {
+    "biped2_val": {
+      "ac": 0.22778235210928557,
+      "ap": 0.9141412071553772,
+      "ods": 0.8558612051015096,
+      "ods_threshold": 0.4,
+      "ois": 0.8755133057922723
+    },
+    "bsds_val": {
+      "ac": 0.22750304286043194,
+      "ap": 0.7613998413712194,
+      "ods": 0.7378985813086749,
+      "ods_threshold": 0.23,
+      "ois": 0.7543570621234018
+    },
+    "overrides": {
+      "color_stem": false,
+      "crisp_head": false,
+      "side_channels": 12
+    },
+    "run": "s_e4_selfdistill",
+    "step": 10000,
+    "uded_dev": {
+      "ac": 0.24378390361214555,
+      "ap": 0.6870906105271593,
+      "ods": 0.7663215947957371,
+      "ods_threshold": 0.04,
+      "ois": 0.7786257416245735
+    },
+    "variant": "small"
+  },
+  "s_e6_annotator/state_010000": {
+    "biped2_val": {
+      "ac": 0.22556594787285628,
+      "ap": 0.9148493951703669,
+      "ods": 0.8550638522665148,
+      "ods_threshold": 0.42000000000000004,
+      "ois": 0.8767793912625073
+    },
+    "bsds_val": {
+      "ac": 0.2015453401571995,
+      "ap": 0.7605973095940913,
+      "ods": 0.7333641747452717,
+      "ods_threshold": 0.36000000000000004,
+      "ois": 0.7524328935470649
+    },
+    "overrides": {
+      "color_stem": false,
+      "crisp_head": false,
+      "side_channels": 12
+    },
+    "run": "s_e6_annotator",
+    "step": 10000,
+    "uded_dev": {
+      "ac": 0.22665311239923397,
+      "ap": 0.6966035021492558,
+      "ods": 0.7712125489238658,
+      "ods_threshold": 0.09,
+      "ois": 0.7853386307787705
+    },
+    "variant": "small"
+  },
+  "s_e6_focal/state_010000": {
+    "biped2_val": {
+      "ac": 0.22436939268120373,
+      "ap": 0.9136008626135488,
+      "ods": 0.8560968347700999,
+      "ods_threshold": 0.3560606060606061,
+      "ois": 0.8753169388422294
+    },
+    "bsds_val": {
+      "ac": 0.22758989839183058,
+      "ap": 0.7607103314346325,
+      "ods": 0.7353694926462047,
+      "ods_threshold": 0.21000000000000002,
+      "ois": 0.7501717186226444
+    },
+    "overrides": {
+      "color_stem": false,
+      "crisp_head": false,
+      "side_channels": 12
+    },
+    "run": "s_e6_focal",
+    "step": 10000,
+    "uded_dev": {
+      "ac": 0.24365117792379787,
+      "ap": 0.684792523606056,
+      "ods": 0.7620327378689364,
+      "ods_threshold": 0.036464646464646464,
+      "ois": 0.775996878609495
+    },
+    "variant": "small"
+  },
+  "s_e7_deepdilation/state_010000": {
+    "biped2_val": {
+      "ac": 0.22264887130656388,
+      "ap": 0.9160683156435141,
+      "ods": 0.8582089188213602,
+      "ods_threshold": 0.38,
+      "ois": 0.8766104051803855
+    },
+    "bsds_val": {
+      "ac": 0.22736275432737985,
+      "ap": 0.757718646109901,
+      "ods": 0.7371043271325735,
+      "ods_threshold": 0.25,
+      "ois": 0.7554861319454446
+    },
+    "overrides": {
+      "color_stem": false,
+      "crisp_head": false,
+      "dilation_from": 2,
+      "side_channels": 12
+    },
+    "run": "s_e7_deepdilation",
+    "step": 10000,
+    "uded_dev": {
+      "ac": 0.24206287078854874,
+      "ap": 0.6605137815794403,
+      "ods": 0.7543950864514855,
+      "ods_threshold": 0.03,
+      "ois": 0.7672774103092525
+    },
+    "variant": "small"
+  },
+  "s_e8_color/state_010000": {
+    "biped2_val": {
+      "ac": 0.22676650957799258,
+      "ap": 0.9107581010896039,
+      "ods": 0.8509329237607042,
+      "ods_threshold": 0.4,
+      "ois": 0.8727892262266073
+    },
+    "bsds_val": {
+      "ac": 0.22685596568854238,
+      "ap": 0.7504276718617027,
+      "ods": 0.7315436172036641,
+      "ods_threshold": 0.23797979797979799,
+      "ois": 0.7466775619956233
+    },
+    "overrides": {
+      "color_stem": true,
+      "crisp_head": false,
+      "side_channels": 12
+    },
+    "run": "s_e8_color",
+    "step": 10000,
+    "uded_dev": {
+      "ac": 0.24307802644570203,
+      "ap": 0.6766885871550957,
+      "ods": 0.7601960300732767,
+      "ods_threshold": 0.03,
+      "ois": 0.7729809530574867
+    },
+    "variant": "small"
+  }
+}

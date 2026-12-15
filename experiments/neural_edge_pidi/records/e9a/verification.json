@@ -1,0 +1,99 @@
+{
+  "code_manifest_ok": true,
+  "fetched_at": "2026-12-14T16:09:57.641145+00:00",
+  "files": 26,
+  "gpu": "Tesla T4",
+  "hashes_ok": true,
+  "kind": "e9a",
+  "runs": [
+    {
+      "amp": true,
+      "final_loss": 0.3176062047481537,
+      "name": "e9_bsds_small_s0",
+      "parameters": 183763,
+      "peak_memory_mb": 1060,
+      "resumed_from": null,
+      "seconds": 5765.2,
+      "steps": 40000,
+      "steps_per_second": 6.971
+    },
+    {
+      "amp": true,
+      "final_loss": 0.32838290512561796,
+      "name": "e9_bsds_nano_s0",
+      "parameters": 84477,
+      "peak_memory_mb": 709,
+      "resumed_from": null,
+      "seconds": 4922.8,
+      "steps": 40000,
+      "steps_per_second": 8.151
+    },
+    {
+      "amp": true,
+      "final_loss": 0.296957271695137,
+      "name": "e9_bsds_base_s0",
+      "parameters": 710149,
+      "peak_memory_mb": 1976,
+      "resumed_from": 19750,
+      "seconds": 3800.0,
+      "steps": 40000,
+      "steps_per_second": 5.38
+    },
+    {
+      "amp": true,
+      "final_loss": 0.32707699298858645,
+      "name": "e9_bsds_small_s1",
+      "parameters": 183763,
+      "peak_memory_mb": 1059,
+      "resumed_from": null,
+      "seconds": 5792.7,
+      "steps": 40000,
+      "steps_per_second": 6.921
+    },
+    {
+      "amp": true,
+      "final_loss": 0.3383326405286789,
+      "name": "e9_bsds_nano_s1",
+      "parameters": 84477,
+      "peak_memory_mb": 710,
+      "resumed_from": 8750,
+      "seconds": 4070.3,
+      "steps": 40000,
+      "steps_per_second": 7.732
+    },
+    {
+      "amp": true,
+      "final_loss": 0.3066886267066002,
+      "name": "e9_bsds_base_s1",
+      "parameters": 710149,
+      "peak_memory_mb": 1971,
+      "resumed_from": null,
+      "seconds": 7980.4,
+      "steps": 40000,
+      "steps_per_second": 5.03
+    },
+    {
+      "amp": true,
+      "final_loss": 0.32313465774059297,
+      "name": "e9_bsds_small_s2",
+      "parameters": 183763,
+      "peak_memory_mb": 1062,
+      "resumed_from": 15000,
+      "seconds": 3768.9,
+      "steps": 40000,
+      "steps_per_second": 6.682
+    },
+    {
+      "amp": true,
+      "final_loss": 0.33513442873954774,
+      "name": "e9_bsds_nano_s2",
+      "parameters": 84477,
+      "peak_memory_mb": 709,
+      "resumed_from": null,
+      "seconds": 4991.5,
+      "steps": 40000,
+      "steps_per_second": 8.04
+    }
+  ],
+  "target": "runs/neural_edge_pidi/train/e9a/output_20261214T160957Z"
+}

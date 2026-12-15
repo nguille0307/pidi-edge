@@ -1,0 +1,152 @@
+{
+  "built_at": "2026-12-11T15:41:49.563101+00:00",
+  "kind": "probe",
+  "max_hours": 1.0,
+  "recipe": {
+    "data": {
+      "biped": "BIPEDv2 human train (160)",
+      "bsds500": "consensus eta 0.3 train (200)",
+      "bsds_mix": 0.5
+    },
+    "loss": "RCF weighted BCE on 6 maps + 0.3 Tanimoto",
+    "optim": {
+      "batch": 8,
+      "crop": 320,
+      "lr": 0.002,
+      "schedule": "cosine",
+      "warmup": "5 %",
+      "weight_decay": 0.0001
+    },
+    "overrides": {
+      "base": {
+        "color_stem": false,
+        "side_channels": 24
+      },
+      "nano": {
+        "color_stem": false,
+        "side_channels": 8
+      },
+      "small": {
+        "color_stem": false,
+        "side_channels": 12
+      }
+    }
+  },
+  "recipe_sha256": "9af7a80fd4e78bf952af83c473ac4ddded9b2f2b33cd8adf9c593f419875061f",
+  "runs": [
+    {
+      "amp": false,
+      "batch": 8,
+      "bsds_mix": 0.5,
+      "checkpoint_every": 0,
+      "crop": 320,
+      "lr": 0.002,
+      "name": "nano_fp32",
+      "overrides": {
+        "color_stem": false,
+        "side_channels": 8
+      },
+      "seed": 0,
+      "steps": 300,
+      "variant": "nano"
+    },
+    {
+      "amp": true,
+      "batch": 8,
+      "bsds_mix": 0.5,
+      "checkpoint_every": 0,
+      "crop": 320,
+      "lr": 0.002,
+      "name": "nano_amp",
+      "overrides": {
+        "color_stem": false,
+        "side_channels": 8
+      },
+      "seed": 0,
+      "steps": 300,
+      "variant": "nano"
+    },
+    {
+      "amp": false,
+      "batch": 8,
+      "bsds_mix": 0.5,
+      "checkpoint_every": 0,
+      "crop": 320,
+      "lr": 0.002,
+      "name": "small_fp32",
+      "overrides": {
+        "color_stem": false,
+        "side_channels": 12
+      },
+      "seed": 0,
+      "steps": 300,
+      "variant": "small"
+    },
+    {
+      "amp": true,
+      "batch": 8,
+      "bsds_mix": 0.5,
+      "checkpoint_every": 0,
+      "crop": 320,
+      "lr": 0.002,
+      "name": "small_amp",
+      "overrides": {
+        "color_stem": false,
+        "side_channels": 12
+      },
+      "seed": 0,
+      "steps": 300,
+      "variant": "small"
+    },
+    {
+      "amp": false,
+      "batch": 8,
+      "bsds_mix": 0.5,
+      "checkpoint_every": 0,
+      "crop": 320,
+      "lr": 0.002,
+      "name": "base_fp32",
+      "overrides": {
+        "color_stem": false,
+        "side_channels": 24
+      },
+      "seed": 0,
+      "steps": 300,
+      "variant": "base"
+    },
+    {
+      "amp": true,
+      "batch": 8,
+      "bsds_mix": 0.5,
+      "checkpoint_every": 0,
+      "crop": 320,
+      "lr": 0.002,
+      "name": "base_amp",
+      "overrides": {
+        "color_stem": false,
+        "side_channels": 24
+      },
+      "seed": 0,
+      "steps": 300,
+      "variant": "base"
+    },
+    {
+      "amp": true,
+      "batch": 8,
+      "bsds_mix": 0.5,
+      "checkpoint_every": 0,
+      "crop": 320,
+      "lr": 0.002,
+      "name": "small_nocrisp_amp",
+      "overrides": {
+        "color_stem": false,
+        "crisp_head": false,
+        "side_channels": 12
+      },
+      "seed": 0,
+      "steps": 300,
+      "variant": "small"
+    }
+  ],
+  "version": "pidi-kaggle-plan-v1"
+}

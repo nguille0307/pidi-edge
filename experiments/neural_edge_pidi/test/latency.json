@@ -1,0 +1,113 @@
+{
+  "cpu": "AMD64 Family 26 Model 96 Stepping 0, AuthenticAMD",
+  "created": "2026-12-15T05:13:48.991418+00:00",
+  "default_threads": 6,
+  "input": [
+    720,
+    1280
+  ],
+  "machine": "AMD64",
+  "models": {
+    "pidi-edge-base": {
+      "gmac_1280x720": 74.64,
+      "ms_1t": {
+        "median": 4978.7,
+        "q1": 4937.7,
+        "q3": 5026.8
+      },
+      "ms_6t": {
+        "median": 2456.7,
+        "q1": 2435.1,
+        "q3": 2487.3
+      },
+      "parameters": 720709
+    },
+    "pidi-edge-nano": {
+      "gmac_1280x720": 9.71,
+      "ms_1t": {
+        "median": 1118.5,
+        "q1": 1113.5,
+        "q3": 1131.8
+      },
+      "ms_6t": {
+        "median": 750.0,
+        "q1": 742.9,
+        "q3": 755.8
+      },
+      "parameters": 87997
+    },
+    "pidi-edge-small": {
+      "gmac_1280x720": 20.24,
+      "ms_1t": {
+        "median": 1703.6,
+        "q1": 1688.9,
+        "q3": 1720.4
+      },
+      "ms_6t": {
+        "median": 1018.1,
+        "q1": 1001.3,
+        "q3": 1031.3
+      },
+      "parameters": 189043
+    },
+    "pidinet": {
+      "gmac_1280x720": 74.64,
+      "ms_1t": {
+        "median": 4973.0,
+        "q1": 4948.4,
+        "q3": 5074.7
+      },
+      "ms_6t": {
+        "median": 2482.7,
+        "q1": 2443.5,
+        "q3": 2501.8
+      },
+      "parameters": 720709
+    },
+    "pidinet-small": {
+      "gmac_1280x720": 20.24,
+      "ms_1t": {
+        "median": 1743.5,
+        "q1": 1719.8,
+        "q3": 1779.6
+      },
+      "ms_6t": {
+        "median": 1024.6,
+        "q1": 1000.8,
+        "q3": 1035.7
+      },
+      "parameters": 189043
+    },
+    "pidinet-tiny": {
+      "gmac_1280x720": 9.71,
+      "ms_1t": {
+        "median": 1125.5,
+        "q1": 1120.0,
+        "q3": 1144.6
+      },
+      "ms_6t": {
+        "median": 763.4,
+        "q1": 759.0,
+        "q3": 771.6
+      },
+      "parameters": 87997
+    },
+    "teed": {
+      "gmac_1280x720": 6.4,
+      "ms_1t": {
+        "median": 810.2,
+        "q1": 807.9,
+        "q3": 817.7
+      },
+      "ms_6t": {
+        "median": 357.9,
+        "q1": 354.2,
+        "q3": 363.3
+      },
+      "parameters": 58910
+    }
+  },
+  "rounds": 20,
+  "torch": "2.10.0+cpu",
+  "warmup": 3
+}

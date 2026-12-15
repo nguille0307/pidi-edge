@@ -1,0 +1,14 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.egg-info/
+.venv/
+datasets/
+runs/
+weights/
+*.pt
+*.pth
+*.onnx
+experiments/neural_edge_pidi/code/
+experiments/neural_edge_pidi/colab/
+experiments/neural_edge_pidi/kernels/

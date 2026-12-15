@@ -1,0 +1,106 @@
+{
+  "built_at": "2026-12-12T13:54:06.250139+00:00",
+  "kind": "audit",
+  "max_hours": 11.5,
+  "platform": "colab",
+  "recipe": {
+    "data": {
+      "biped": "BIPEDv2 human train (160)",
+      "bsds500": "consensus eta 0.3 train (200)",
+      "bsds_mix": 0.5
+    },
+    "loss": "RCF weighted BCE on 6 maps + 0.3 Tanimoto",
+    "optim": {
+      "batch": 8,
+      "crop": 320,
+      "lr": 0.002,
+      "schedule": "cosine",
+      "warmup": "5 %",
+      "weight_decay": 0.0001
+    },
+    "overrides": {
+      "base": {
+        "color_stem": false,
+        "side_channels": 24
+      },
+      "nano": {
+        "color_stem": false,
+        "side_channels": 8
+      },
+      "small": {
+        "color_stem": false,
+        "side_channels": 12
+      }
+    }
+  },
+  "recipe_sha256": "9af7a80fd4e78bf952af83c473ac4ddded9b2f2b33cd8adf9c593f419875061f",
+  "runs": [
+    {
+      "amp": true,
+      "augment": "rot90",
+      "batch": 8,
+      "bsds_mix": 1.0,
+      "checkpoint_every": 2500,
+      "crop": 320,
+      "lr": 0.002,
+      "name": "audit_bsds_rot90_10k",
+      "optimizer": "adamw_cosine",
+      "overrides": {
+        "color_stem": false,
+        "crisp_head": false,
+        "side_channels": 12
+      },
+      "prefetch": true,
+      "resume_every": 250,
+      "seed": 0,
+      "steps": 10000,
+      "tanimoto_weight": 0.3,
+      "variant": "small"
+    },
+    {
+      "amp": true,
+      "augment": "full",
+      "batch": 8,
+      "bsds_mix": 1.0,
+      "checkpoint_every": 10000,
+      "crop": 320,
+      "lr": 0.005,
+      "name": "audit_pidinet_recipe_40k",
+      "optimizer": "adam_step",
+      "overrides": {
+        "color_stem": false,
+        "crisp_head": false,
+        "side_channels": 12
+      },
+      "prefetch": true,
+      "resume_every": 250,
+      "seed": 0,
+      "steps": 40000,
+      "tanimoto_weight": 0.0,
+      "variant": "small"
+    },
+    {
+      "amp": true,
+      "augment": "full",
+      "batch": 8,
+      "bsds_mix": 1.0,
+      "checkpoint_every": 10000,
+      "crop": 320,
+      "lr": 0.002,
+      "name": "audit_ours_bsds_full_40k",
+      "optimizer": "adamw_cosine",
+      "overrides": {
+        "color_stem": false,
+        "crisp_head": false,
+        "side_channels": 12
+      },
+      "prefetch": true,
+      "resume_every": 250,
+      "seed": 0,
+      "steps": 40000,
+      "tanimoto_weight": 0.3,
+      "variant": "small"
+    }
+  ],
+  "version": "pidi-kaggle-plan-v1"
+}

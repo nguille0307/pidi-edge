@@ -1,0 +1,236 @@
+{
+ "biped_base_s0": {
+  "file": "weights/biped_base_s0.pt",
+  "lab_checkpoint_sha256": "65de5683e4f67119f41090d10671ab37c6bbfb10d009a048a4b1468d60ff719b",
+  "overrides": {
+   "color_stem": false,
+   "crisp_head": false,
+   "side_channels": 24
+  },
+  "parameters_deploy": 720709,
+  "parameters_train": 710149,
+  "sha256": "a2ba04cbab16f39e04012a36a1562773439731c2c456c99a7500a2f26ee4aef0",
+  "variant": "base"
+ },
+ "biped_base_s1": {
+  "file": "weights/biped_base_s1.pt",
+  "lab_checkpoint_sha256": "0077fe7f9b497603533f8ff2d14100bc0dfccaa712de2b2dc52ad4e986aa8f3f",
+  "overrides": {
+   "color_stem": false,
+   "crisp_head": false,
+   "side_channels": 24
+  },
+  "parameters_deploy": 720709,
+  "parameters_train": 710149,
+  "sha256": "d81041f82fa583d1e77ccf22f4c4cfd7c6943823ca845e79d948bb76ea516d9e",
+  "variant": "base"
+ },
+ "biped_nano_s0": {
+  "file": "weights/biped_nano_s0.pt",
+  "lab_checkpoint_sha256": "cae25fabcde10b877a1de3f630a027b7aff843eb1e8e29210e7e193f191268e8",
+  "overrides": {
+   "color_stem": false,
+   "crisp_head": false,
+   "side_channels": 8
+  },
+  "parameters_deploy": 87997,
+  "parameters_train": 84477,
+  "sha256": "581dd02bb11e62da73a6a228010ce753ccaf43e931f18e357a957e48d4e65ac7",
+  "variant": "nano"
+ },
+ "biped_nano_s1": {
+  "file": "weights/biped_nano_s1.pt",
+  "lab_checkpoint_sha256": "0914e1dba7062210e17df6f2abbc8def6d82195ff61fdf8d031518b54cc6ebfa",
+  "overrides": {
+   "color_stem": false,
+   "crisp_head": false,
+   "side_channels": 8
+  },
+  "parameters_deploy": 87997,
+  "parameters_train": 84477,
+  "sha256": "5d891badf6a7a897140d1a59d3b06f700387c48f2689297ee854b222ad9bf411",
+  "variant": "nano"
+ },
+ "biped_nano_s2": {
+  "file": "weights/biped_nano_s2.pt",
+  "lab_checkpoint_sha256": "df77e2dd090ac96b917b7cd615221bb73b2860bdb3b75d550fbada3d10186fe6",
+  "overrides": {
+   "color_stem": false,
+   "crisp_head": false,
+   "side_channels": 8
+  },
+  "parameters_deploy": 87997,
+  "parameters_train": 84477,
+  "sha256": "d88a6dc31f7373e7be43545b69c60b6f81b78c41cbe500e43342edabe46f7cb5",
+  "variant": "nano"
+ },
+ "biped_small_s0": {
+  "file": "weights/biped_small_s0.pt",
+  "lab_checkpoint_sha256": "990b4804edb302edf60151648344803554c33aedcde8bcfe08058dd15e67cda5",
+  "overrides": {
+   "color_stem": false,
+   "crisp_head": false,
+   "side_channels": 12
+  },
+  "parameters_deploy": 189043,
+  "parameters_train": 183763,
+  "sha256": "a535690a08d3a4f0474bcfd3b0a41464d16266f06a14a65cac28ceb5a6c20d6c",
+  "variant": "small"
+ },
+ "biped_small_s1": {
+  "file": "weights/biped_small_s1.pt",
+  "lab_checkpoint_sha256": "254dc383f696b5c2a41086200ff6c8bcf2212a9947a78edbc08f8015e9d410b9",
+  "overrides": {
+   "color_stem": false,
+   "crisp_head": false,
+   "side_channels": 12
+  },
+  "parameters_deploy": 189043,
+  "parameters_train": 183763,
+  "sha256": "76acb698555542346f66a3b9e90f188b253a0fa663ec7b0bad0ac3e4dd02586b",
+  "variant": "small"
+ },
+ "biped_small_s2": {
+  "file": "weights/biped_small_s2.pt",
+  "lab_checkpoint_sha256": "8e7e5963848ed6beae675ea226634d9d17f447601e118d74cc812a38b83f79b3",
+  "overrides": {
+   "color_stem": false,
+   "crisp_head": false,
+   "side_channels": 12
+  },
+  "parameters_deploy": 189043,
+  "parameters_train": 183763,
+  "sha256": "49fc12b806e91359e204d4b48935afa3d310edbafb05e4599d259daa64b92926",
+  "variant": "small"
+ },
+ "bsds_base_s0": {
+  "file": "weights/bsds_base_s0.pt",
+  "lab_checkpoint_sha256": "2a31c438a7009595b7f9cf7f7907d5743b37a5bae2e3711cd0652eaee71d5fe1",
+  "overrides": {
+   "color_stem": false,
+   "crisp_head": false,
+   "side_channels": 24
+  },
+  "parameters_deploy": 720709,
+  "parameters_train": 710149,
+  "sha256": "911bad59f91ae0ae6f1f2031c8019f9397a516ecb4000e782ee4d4460a2fc553",
+  "variant": "base"
+ },
+ "bsds_base_s1": {
+  "file": "weights/bsds_base_s1.pt",
+  "lab_checkpoint_sha256": "6b2881aca9c6163b45d217ed3e29a72301b56178d8efe817ae6d91dd6a5ce0a6",
+  "overrides": {
+   "color_stem": false,
+   "crisp_head": false,
+   "side_channels": 24
+  },
+  "parameters_deploy": 720709,
+  "parameters_train": 710149,
+  "sha256": "7d81a4957b8ed75a0f23d75257a4f1747e9a0ed60d3d79740d5acd014a49cb14",
+  "variant": "base"
+ },
+ "bsds_nano_s0": {
+  "file": "weights/bsds_nano_s0.pt",
+  "lab_checkpoint_sha256": "6acc32de0a840718d0be8bf112fe7c9e036c9e6a252383ca5f7695e5fa4570e0",
+  "overrides": {
+   "color_stem": false,
+   "crisp_head": false,
+   "side_channels": 8
+  },
+  "parameters_deploy": 87997,
+  "parameters_train": 84477,
+  "sha256": "86a8d0f81e335d06b16e12e9f9bdba9c6dd27034f3f549a5eb3f49ff5b9d30ae",
+  "variant": "nano"
+ },
+ "bsds_nano_s1": {
+  "file": "weights/bsds_nano_s1.pt",
+  "lab_checkpoint_sha256": "a8e1244837ef06b985e74c1111e71a1ce793097e6e0e72ab02be35daa50428e7",
+  "overrides": {
+   "color_stem": false,
+   "crisp_head": false,
+   "side_channels": 8
+  },
+  "parameters_deploy": 87997,
+  "parameters_train": 84477,
+  "sha256": "2c83a11d3b45e6fe0c53453e799c2e986de95a6977f0aa864524c398a5c646f0",
+  "variant": "nano"
+ },
+ "bsds_nano_s2": {
+  "file": "weights/bsds_nano_s2.pt",
+  "lab_checkpoint_sha256": "45d1c71fb92ebe492f7f4a5ea1c2b1846b37747b3c6c347971475cd9cfc0aa8d",
+  "overrides": {
+   "color_stem": false,
+   "crisp_head": false,
+   "side_channels": 8
+  },
+  "parameters_deploy": 87997,
+  "parameters_train": 84477,
+  "sha256": "c0cd281053d0fac11a84e5c221c20f36e49b3d8bd073f545b8a710e1988ec941",
+  "variant": "nano"
+ },
+ "bsds_small_s0": {
+  "file": "weights/bsds_small_s0.pt",
+  "lab_checkpoint_sha256": "fc051197771e748f6dbc4dc877a286ce4da777c51c1715e5bd9263ba44425195",
+  "overrides": {
+   "color_stem": false,
+   "crisp_head": false,
+   "side_channels": 12
+  },
+  "parameters_deploy": 189043,
+  "parameters_train": 183763,
+  "sha256": "046bd09acaa4b0c75e3f0c9202c8cb422254d924b907f81ca78edb6bf7e8d8f5",
+  "variant": "small"
+ },
+ "bsds_small_s1": {
+  "file": "weights/bsds_small_s1.pt",
+  "lab_checkpoint_sha256": "c12a2c704f49c3edbf19b918fd519e30bc0ecc291adcafd790e59509917f7cbd",
+  "overrides": {
+   "color_stem": false,
+   "crisp_head": false,
+   "side_channels": 12
+  },
+  "parameters_deploy": 189043,
+  "parameters_train": 183763,
+  "sha256": "46484788b8b24833b1f8ee440fe05315376fd900beb0286fab7273b02b350595",
+  "variant": "small"
+ },
+ "bsds_small_s2": {
+  "file": "weights/bsds_small_s2.pt",
+  "lab_checkpoint_sha256": "8328c0b22e07a0a6381cf675b3fcd6a59c17498d6f3cfce63b43f014ae2ee361",
+  "overrides": {
+   "color_stem": false,
+   "crisp_head": false,
+   "side_channels": 12
+  },
+  "parameters_deploy": 189043,
+  "parameters_train": 183763,
+  "sha256": "dae84c1c0946639ff0fbeb07975f716ef788bcc4d8db3cf51bc84d6c4238ced2",
+  "variant": "small"
+ },
+ "general_nano_s0": {
+  "file": "weights/general_nano_s0.pt",
+  "lab_checkpoint_sha256": "18873b8db49b7e39fac64b46d3a8705e8236526cb9ad28f5b6d56528b7e5aa33",
+  "overrides": {
+   "color_stem": false,
+   "crisp_head": false,
+   "side_channels": 8
+  },
+  "parameters_deploy": 87997,
+  "parameters_train": 84477,
+  "sha256": "b8d0fcfcdf35a04f952424d63fe95afff8d7b47c68d47a466ce06e19402e74ec",
+  "variant": "nano"
+ },
+ "general_small_s0": {
+  "file": "weights/general_small_s0.pt",
+  "lab_checkpoint_sha256": "bc73fb85aa34181c2b1bf16e60947af6312c130513d84c83964105df10805480",
+  "overrides": {
+   "color_stem": false,
+   "crisp_head": false,
+   "side_channels": 12
+  },
+  "parameters_deploy": 189043,
+  "parameters_train": 183763,
+  "sha256": "c7267c0fa14f5611c4add6a98123172ed72a4deef775126de7c399a5fd4f1307",
+  "variant": "small"
+ }
+}

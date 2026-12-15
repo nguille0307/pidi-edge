@@ -1,0 +1,44 @@
+{
+  "audit": {
+    "exact_disjoint": true,
+    "near_duplicates_checked": false,
+    "splits": {
+      "test": 200,
+      "train": 200,
+      "validation": 100
+    }
+  },
+  "consensus_version": "bsds500-annotator-mean-v1",
+  "eta": 0.3,
+  "test": {
+    "decoded": false,
+    "records": 200
+  },
+  "test_sha256": "2301c7b6babef3a701035ec57bf996eca2a9107c6a97e94d04b25e7f739db22d",
+  "train": {
+    "annotators": {
+      "4": 2,
+      "5": 131,
+      "6": 49,
+      "7": 15,
+      "8": 2,
+      "9": 1
+    },
+    "mean_edge_fraction": 0.02004,
+    "mean_ignored_fraction": 0.04384,
+    "records": 200
+  },
+  "train_sha256": "4d5c3d32377414c3d99b500478751321b5378ad493974f14f5f462b135d5df3f",
+  "validation": {
+    "annotators": {
+      "5": 69,
+      "6": 18,
+      "7": 11,
+      "8": 2
+    },
+    "mean_edge_fraction": 0.01852,
+    "mean_ignored_fraction": 0.04594,
+    "records": 100
+  },
+  "validation_sha256": "a462b6caf0b0095a59acf29254539777079e1c434f0f46842c1991986897a370"
+}

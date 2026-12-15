@@ -1,0 +1,33 @@
+{
+  "code_manifest_ok": true,
+  "fetched_at": "2026-12-12T03:35:06.278405+00:00",
+  "files": 14,
+  "gpu": "Tesla T4",
+  "hashes_ok": true,
+  "kind": "e1b",
+  "runs": [
+    {
+      "amp": true,
+      "final_loss": 0.35462109982967377,
+      "name": "small_rot16",
+      "parameters": 183763,
+      "peak_memory_mb": 1060,
+      "resumed_from": null,
+      "seconds": 1463.1,
+      "steps": 10000,
+      "steps_per_second": 6.98
+    },
+    {
+      "amp": true,
+      "final_loss": 0.3688232833147049,
+      "name": "small_rot16_up",
+      "parameters": 183763,
+      "peak_memory_mb": 1007,
+      "resumed_from": null,
+      "seconds": 1449.2,
+      "steps": 10000,
+      "steps_per_second": 6.902
+    }
+  ],
+  "target": "runs/neural_edge_pidi/train/e1b/output_20261212T033506Z"
+}

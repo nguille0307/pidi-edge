@@ -1,0 +1,16 @@
+{
+  "code_manifest_ok": true,
+  "files": 19,
+  "gpu": "Tesla T4",
+  "hashes_ok": true,
+  "runs_failed": [],
+  "runs_ok": [
+    "small",
+    "small_nocrisp",
+    "nano",
+    "small_quarter"
+  ],
+  "step_scale_1": true,
+  "t4": true,
+  "total_hours": 1.218
+}

@@ -1,0 +1,64 @@
+{
+  "s_e5_diffusionedge/state_010000": {
+    "biped2_val": {
+      "ac": 0.22695068430418078,
+      "ap": 0.9132488959059947,
+      "ods": 0.8555754829035023,
+      "ods_threshold": 0.36000000000000004,
+      "ois": 0.8747173023892806
+    },
+    "bsds_val": {
+      "ac": 0.2251697066617963,
+      "ap": 0.7557960711533133,
+      "ods": 0.7345439893565646,
+      "ods_threshold": 0.23,
+      "ois": 0.7520456230984607
+    },
+    "overrides": {
+      "color_stem": false,
+      "crisp_head": false,
+      "side_channels": 12
+    },
+    "run": "s_e5_diffusionedge",
+    "step": 10000,
+    "uded_dev": {
+      "ac": 0.24210160893605914,
+      "ap": 0.6695706923479363,
+      "ods": 0.7605974574065056,
+      "ods_threshold": 0.03,
+      "ois": 0.7728915464987101
+    },
+    "variant": "small"
+  },
+  "s_e6_labellift/state_010000": {
+    "biped2_val": {
+      "ac": 0.227724115490031,
+      "ap": 0.913723544787945,
+      "ods": 0.8562954776322185,
+      "ods_threshold": 0.4,
+      "ois": 0.8760407354895184
+    },
+    "bsds_val": {
+      "ac": 0.22794950008894674,
+      "ap": 0.7612705384828996,
+      "ods": 0.7372245133082972,
+      "ods_threshold": 0.23383838383838385,
+      "ois": 0.7549289676080879
+    },
+    "overrides": {
+      "color_stem": false,
+      "crisp_head": false,
+      "side_channels": 12
+    },
+    "run": "s_e6_labellift",
+    "step": 10000,
+    "uded_dev": {
+      "ac": 0.2437301970026463,
+      "ap": 0.6868851553770409,
+      "ods": 0.7666130418091076,
+      "ods_threshold": 0.04,
+      "ois": 0.7793348671825979
+    },
+    "variant": "small"
+  }
+}

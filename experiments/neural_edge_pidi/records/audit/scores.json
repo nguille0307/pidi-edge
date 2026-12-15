@@ -1,0 +1,95 @@
+{
+  "audit_bsds_rot90_10k/state_010000": {
+    "biped2_val": {
+      "ac": 0.22677009874201368,
+      "ap": 0.7196566524135045,
+      "ods": 0.77641991492601,
+      "ods_threshold": 0.01404040404040404,
+      "ois": 0.784718923649341
+    },
+    "bsds_val": {
+      "ac": 0.2375411019573855,
+      "ap": 0.7379137993134526,
+      "ods": 0.741707084382967,
+      "ods_threshold": 0.14,
+      "ois": 0.756278918854847
+    },
+    "overrides": {
+      "color_stem": false,
+      "crisp_head": false,
+      "side_channels": 12
+    },
+    "run": "audit_bsds_rot90_10k",
+    "step": 10000,
+    "uded_dev": {
+      "ac": 0.24606691963635322,
+      "ap": 0.566651847200854,
+      "ods": 0.7054918597220134,
+      "ods_threshold": 0.01,
+      "ois": 0.7072442145856712
+    },
+    "variant": "small"
+  },
+  "audit_ours_bsds_full_40k/state_040000": {
+    "biped2_val": {
+      "ac": 0.20878697235979954,
+      "ap": 0.6935540914875434,
+      "ods": 0.7547663886401481,
+      "ods_threshold": 0.02787878787878788,
+      "ois": 0.765305146720478
+    },
+    "bsds_val": {
+      "ac": 0.24130139886848898,
+      "ap": 0.7681589045699911,
+      "ods": 0.7562126402926824,
+      "ods_threshold": 0.176969696969697,
+      "ois": 0.7741414451115173
+    },
+    "overrides": {
+      "color_stem": false,
+      "crisp_head": false,
+      "side_channels": 12
+    },
+    "run": "audit_ours_bsds_full_40k",
+    "step": 40000,
+    "uded_dev": {
+      "ac": 0.25576808740907986,
+      "ap": 0.5768424418572001,
+      "ods": 0.7117297648959813,
+      "ods_threshold": 0.01,
+      "ois": 0.7149936686621983
+    },
+    "variant": "small"
+  },
+  "audit_pidinet_recipe_40k/state_040000": {
+    "biped2_val": {
+      "ac": 0.202507079228131,
+      "ap": 0.8416393561034681,
+      "ods": 0.7810258176913061,
+      "ods_threshold": 0.39,
+      "ois": 0.8081189844177423
+    },
+    "bsds_val": {
+      "ac": 0.21126369659087835,
+      "ap": 0.733211207577946,
+      "ods": 0.7102432880455972,
+      "ods_threshold": 0.63,
+      "ois": 0.7256945899324789
+    },
+    "overrides": {
+      "color_stem": false,
+      "crisp_head": false,
+      "side_channels": 12
+    },
+    "run": "audit_pidinet_recipe_40k",
+    "step": 40000,
+    "uded_dev": {
+      "ac": 0.22485828578036648,
+      "ap": 0.657130527423106,
+      "ods": 0.7322730974849508,
+      "ods_threshold": 0.15000000000000002,
+      "ois": 0.7508604894087025
+    },
+    "variant": "small"
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "code_manifest_ok": true,
+  "files": 9,
+  "gpu": "Tesla T4",
+  "hashes_ok": true,
+  "runs_failed": [],
+  "runs_ok": [
+    "nano_fp32",
+    "nano_amp",
+    "small_fp32",
+    "small_amp",
+    "base_fp32",
+    "base_amp",
+    "small_nocrisp_amp"
+  ],
+  "step_scale_1": true,
+  "t4": true,
+  "total_hours": 0.171
+}

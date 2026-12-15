@@ -1,0 +1,125 @@
+{
+  "built_at": "2026-12-12T05:56:12.818965+00:00",
+  "e2_winner": "none",
+  "kind": "e3",
+  "max_hours": 11.5,
+  "platform": "colab",
+  "recipe": {
+    "data": {
+      "biped": "BIPEDv2 human train (160)",
+      "bsds500": "consensus eta 0.3 train (200)",
+      "bsds_mix": 0.5
+    },
+    "loss": "RCF weighted BCE on 6 maps + 0.3 Tanimoto",
+    "optim": {
+      "batch": 8,
+      "crop": 320,
+      "lr": 0.002,
+      "schedule": "cosine",
+      "warmup": "5 %",
+      "weight_decay": 0.0001
+    },
+    "overrides": {
+      "base": {
+        "color_stem": false,
+        "side_channels": 24
+      },
+      "nano": {
+        "color_stem": false,
+        "side_channels": 8
+      },
+      "small": {
+        "color_stem": false,
+        "side_channels": 12
+      }
+    }
+  },
+  "recipe_sha256": "9af7a80fd4e78bf952af83c473ac4ddded9b2f2b33cd8adf9c593f419875061f",
+  "runs": [
+    {
+      "amp": true,
+      "augment": "rot90",
+      "batch": 8,
+      "bsds_mix": 0.5,
+      "checkpoint_every": 2500,
+      "crop": 320,
+      "ema_decay": 0.999,
+      "lr": 0.002,
+      "name": "small_ema_10k",
+      "overrides": {
+        "color_stem": false,
+        "crisp_head": false,
+        "side_channels": 12
+      },
+      "prefetch": true,
+      "resume_every": 250,
+      "seed": 0,
+      "steps": 10000,
+      "variant": "small"
+    },
+    {
+      "amp": true,
+      "augment": "rot90",
+      "batch": 8,
+      "bsds_mix": 0.5,
+      "checkpoint_every": 7500,
+      "crop": 320,
+      "ema_decay": 0.999,
+      "lr": 0.002,
+      "name": "small_ema_30k",
+      "overrides": {
+        "color_stem": false,
+        "crisp_head": false,
+        "side_channels": 12
+      },
+      "prefetch": true,
+      "resume_every": 250,
+      "seed": 0,
+      "steps": 30000,
+      "variant": "small"
+    },
+    {
+      "amp": true,
+      "augment": "full",
+      "batch": 8,
+      "bsds_mix": 0.5,
+      "checkpoint_every": 7500,
+      "crop": 320,
+      "ema_decay": 0.999,
+      "lr": 0.002,
+      "name": "small_ema_30k_full",
+      "overrides": {
+        "color_stem": false,
+        "crisp_head": false,
+        "side_channels": 12
+      },
+      "prefetch": true,
+      "resume_every": 250,
+      "seed": 0,
+      "steps": 30000,
+      "variant": "small"
+    },
+    {
+      "amp": true,
+      "augment": "rot90",
+      "batch": 8,
+      "bsds_mix": 0.5,
+      "checkpoint_every": 15000,
+      "crop": 320,
+      "ema_decay": 0.999,
+      "lr": 0.002,
+      "name": "small_ema_60k",
+      "overrides": {
+        "color_stem": false,
+        "crisp_head": false,
+        "side_channels": 12
+      },
+      "prefetch": true,
+      "resume_every": 250,
+      "seed": 0,
+      "steps": 60000,
+      "variant": "small"
+    }
+  ],
+  "version": "pidi-kaggle-plan-v1"
+}
