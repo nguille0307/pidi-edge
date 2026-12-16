@@ -1,0 +1,10 @@
+{
+ "Nano \u00b7 BSDS recipe": "bsds_nano_s0",
+ "Small \u00b7 BSDS recipe": "bsds_small_s0",
+ "Base \u00b7 BSDS recipe": "bsds_base_s0",
+ "Nano \u00b7 BIPED recipe": "biped_nano_s0",
+ "Small \u00b7 BIPED recipe": "biped_small_s0",
+ "Base \u00b7 BIPED recipe": "biped_base_s0",
+ "Nano \u00b7 general mix": "general_nano_s0",
+ "Small \u00b7 general mix": "general_small_s0"
+}

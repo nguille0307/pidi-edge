@@ -49,6 +49,7 @@ source there or in `external_numbers.json` (values quoted from other papers).
 | `experiments/neural_edge_pidi/records/` | validation-stage scores, decisions, training verification and counts |
 | `experiments/neural_edge_pidi/test/` | test lock, results, latency, rival-map hashes, weight hashes, counts |
 | `docs/` | `demo.gif` (the animation above), the interactive `demo.html` it is rendered from (English/Spanish), and the two scripts that regenerate the GIF |
+| `space/` | Hugging Face Space (Gradio demo); `python space/build_space.py <dir>` assembles it with the weights |
 | `PROVENANCE.json` | lab SHA-256 of every copied file and the two text substitutions applied |
 
 Datasets (BSDS500, BIPEDv2, UDED, PASCAL-Context/VOC 2010) are not redistributed; the
