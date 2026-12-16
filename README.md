@@ -20,9 +20,82 @@ trained model). Interactive version: open [`docs/demo.html`](docs/demo.html) in 
 | A4 BIPEDv2 | Nano 0.8862 | TEED 0.8592 | +0.0270 [+0.0157, +0.0442] | **beats** |
 
 Nano/Small/Base have the same parameters, GMAC and CPU latency as their PiDiNet
-counterparts; Nano costs 1.5× TEED's GMAC. Full tables, secondary results (UDED-29,
-Small/Base vs TEED) and the whole pre-registration history are in
+counterparts; Nano costs 1.5× TEED's GMAC. Every score on every test set and the speed table
+follow below; the whole pre-registration history is in
 [`experiments/neural_edge_pidi/README.md`](experiments/neural_edge_pidi/README.md) (Spanish).
+
+## All test scores
+
+ODS / OIS / AP on every set each model was scored on (the scope was fixed before the tests were
+opened). Our rows are the mean over seeds; rivals are the official checkpoints. Generated from
+`experiments/neural_edge_pidi/test/results.json`.
+
+**BSDS500 test (200 images)**
+
+| Model | Seeds | ODS | OIS | AP |
+|---|---|---|---|---|
+| Nano · BSDS recipe | 3 | 0.7801 | 0.7973 | 0.8150 |
+| Small · BSDS recipe | 3 | 0.7853 | 0.8014 | 0.8196 |
+| Base · BSDS recipe | 2 | 0.7951 | 0.8090 | 0.8267 |
+| PiDiNet-Tiny (official) | 1 | 0.7905 | 0.8073 | 0.8196 |
+| PiDiNet-Small (official) | 1 | 0.7985 | 0.8146 | 0.8283 |
+| PiDiNet (official) | 1 | 0.8076 | 0.8243 | 0.8355 |
+
+**BIPEDv2 test (50 images)**
+
+| Model | Seeds | ODS | OIS | AP |
+|---|---|---|---|---|
+| Nano · BIPED recipe | 3 | 0.8862 | 0.8916 | 0.9325 |
+| Small · BIPED recipe | 3 | 0.8915 | 0.8964 | 0.9356 |
+| Base · BIPED recipe | 2 | 0.8981 | 0.9027 | 0.9357 |
+| TEED (official) | 1 | 0.8592 | 0.8689 | 0.8945 |
+
+**UDED-29 (29 images, not used for training by any model)**
+
+| Model | Seeds | ODS | OIS | AP |
+|---|---|---|---|---|
+| Nano · BSDS recipe | 3 | 0.7276 | 0.7429 | 0.6400 |
+| Small · BSDS recipe | 3 | 0.7171 | 0.7349 | 0.6332 |
+| Base · BSDS recipe | 2 | 0.7016 | 0.7279 | 0.6232 |
+| Nano · BIPED recipe | 3 | 0.8111 | 0.8251 | 0.7700 |
+| Small · BIPED recipe | 3 | 0.8172 | 0.8275 | 0.7740 |
+| Base · BIPED recipe | 2 | 0.8089 | 0.8172 | 0.7428 |
+| Nano · general mix | 1 | 0.7656 | 0.7797 | 0.6862 |
+| Small · general mix | 1 | 0.7549 | 0.7690 | 0.6680 |
+| PiDiNet-Tiny (official) | 1 | 0.7007 | 0.7129 | 0.5882 |
+| PiDiNet-Small (official) | 1 | 0.6975 | 0.7084 | 0.5872 |
+| PiDiNet (official) | 1 | 0.6979 | 0.7071 | 0.5795 |
+| TEED (official) | 1 | 0.8282 | 0.8361 | 0.7540 |
+
+Not scored, by the pre-registered scope: PiDiNet on BIPEDv2, TEED on BSDS500, the BSDS-recipe
+models on BIPEDv2, the BIPED-recipe models on BSDS500, and the general models on both.
+
+## Speed (CPU, 1280×720, PyTorch, deployed models)
+
+Median [Q1–Q3] of 20 rounds after 3 warm-up rounds, on one laptop CPU. Generated from
+`experiments/neural_edge_pidi/test/latency.json`.
+
+| Model | Parameters | GMAC | ms, 6 threads | ms, 1 thread |
+|---|---|---|---|---|
+| Nano | 87,997 | 9.71 | 750.0 [742.9–755.8] | 1118.5 [1113.5–1131.8] |
+| PiDiNet-Tiny | 87,997 | 9.71 | 763.4 [759.0–771.6] | 1125.5 [1120.0–1144.6] |
+| Small | 189,043 | 20.24 | 1018.1 [1001.3–1031.3] | 1703.6 [1688.9–1720.4] |
+| PiDiNet-Small | 189,043 | 20.24 | 1024.6 [1000.8–1035.7] | 1743.5 [1719.8–1779.6] |
+| Base | 720,709 | 74.64 | 2456.7 [2435.1–2487.3] | 4978.7 [4937.7–5026.8] |
+| PiDiNet | 720,709 | 74.64 | 2482.7 [2443.5–2501.8] | 4973.0 [4948.4–5074.7] |
+| TEED | 58,910 | 6.40 | 357.9 [354.2–363.3] | 810.2 [807.9–817.7] |
+
+## Where it wins, where it loses
+
+- **BIPEDv2:** all three sizes beat TEED on ODS, OIS and AP, but TEED is smaller and about twice as
+  fast. More accurate at a higher cost, not a better trade-off.
+- **BSDS500:** at identical architecture and speed, the official PiDiNet checkpoints are better at
+  every size. For BSDS-style object contours, use PiDiNet.
+- **UDED-29:** TEED has the best ODS and OIS; our BIPED-recipe models come next, and the
+  BSDS-recipe models generalize better than PiDiNet trained on the same data.
+- **Why use it:** a drop-in, retrained replacement for PiDiNet at each size, a BIPED-style detector
+  more accurate than TEED, and a record in which every number can be recomputed.
+
 
 ## Check every number
 
