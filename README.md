@@ -5,6 +5,11 @@ PiDiNet-Tiny / -Small / PiDiNet, trained with per-dataset recipes and compared a
 official PiDiNet and TEED checkpoints under one validated evaluator. Everything was
 pre-registered and the official tests were opened **once** (`experiments/neural_edge_pidi/test/OPENED.json`).
 
+<p align="center"><img src="docs/demo.gif" alt="Animated walk-through of the PiDi-Edge data flow" width="680"></p>
+
+*How an image flows through the network, step by step (illustrative hand-picked weights, not the
+trained model). Interactive version: open [`docs/demo.html`](docs/demo.html) in a browser.*
+
 ## Results (ODS, single scale, `maxDist` 0.0075; mean of seeds, 95 % paired-bootstrap CI)
 
 | Claim | Ours | Rival | Δ [95 % CI] | Verdict |
@@ -43,7 +48,7 @@ source there or in `external_numbers.json` (values quoted from other papers).
 | `experiments/neural_edge_pidi/splits/` | frozen split manifests with per-file SHA-256 (no images) |
 | `experiments/neural_edge_pidi/records/` | validation-stage scores, decisions, training verification and counts |
 | `experiments/neural_edge_pidi/test/` | test lock, results, latency, rival-map hashes, weight hashes, counts |
-| `docs/demo.html` | animated pixel-art walk-through of the data flow (open in a browser; Spanish; hand-picked illustrative weights, not the trained model) |
+| `docs/` | `demo.gif` (the animation above), the interactive `demo.html` it is rendered from (English/Spanish), and the two scripts that regenerate the GIF |
 | `PROVENANCE.json` | lab SHA-256 of every copied file and the two text substitutions applied |
 
 Datasets (BSDS500, BIPEDv2, UDED, PASCAL-Context/VOC 2010) are not redistributed; the

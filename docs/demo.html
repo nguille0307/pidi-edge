@@ -24,8 +24,8 @@ button:hover{border-color:var(--muted)}
 </head>
 <body>
 <main>
-<h1>PiDi-Edge, paso a paso</h1>
-<div class="note" style="margin-top:0">Pesos ilustrativos elegidos a mano: muestra el flujo de datos, no la salida real del modelo entrenado.</div>
+<h1 id="h1">PiDi-Edge, paso a paso</h1>
+<div class="note" id="note" style="margin-top:0">Pesos ilustrativos elegidos a mano: muestra el flujo de datos, no la salida real del modelo entrenado.</div>
 <div id="ttl"></div>
 <canvas id="cv"></canvas>
 <div id="cap"></div>
@@ -37,10 +37,33 @@ button:hover{border-color:var(--muted)}
 </div>
 </main>
 <script>
-const N=32,W=680,H=330,cv=document.getElementById('cv'),dpr=window.devicePixelRatio||1;
+const Q=new URLSearchParams(location.search),EXPORT=Q.has('export');
+const LANG=Q.get('lang')||((navigator.language||'').toLowerCase().startsWith('es')?'es':'en');
+const NOTE='Pesos ilustrativos elegidos a mano: muestra el flujo de datos, no la salida real del modelo entrenado.';
+const EN={'entrada RGB · 32×32':'RGB input · 32×32','mezcla (gris)':'mix (gray)','entrada (gris)':'input (gray)','salida del stem':'stem output',
+'cv · normal':'cv · vanilla','amarillo − azul = diferencia que pondera el filtro':'yellow − blue = the difference the filter weights',
+'Etapa 1':'Stage 1','Etapa 2':'Stage 2','Etapa 3':'Stage 3','Etapa 4':'Stage 4',
+'maxpool 2×2: de cada bloque de 4 píxeles sobrevive el mayor':'2×2 max-pool: the largest of each 4-pixel block survives',
+'etapa 1 + toques dilatados':'stage 1 + dilated taps','salida lateral 1':'side output 1','lado ':'side ','ya en 32×32':'already 32×32',
+'bloques → interpolación bilineal':'blocks → bilinear interpolation','todos a 32×32, listos para fusionar':'all at 32×32, ready to fuse',
+'sigmoide':'sigmoid','Σ wᵢ·ladoᵢ':'Σ wᵢ·sideᵢ','mapa de bordes final':'final edge map','entrada':'input','Pausa':'Pause','Reproducir':'Play','Anterior':'Previous',
+'Siguiente':'Next','PiDi-Edge, paso a paso':'PiDi-Edge, step by step','Paso ':'Step ',
+[NOTE]:"Illustrative hand-picked weights: shows the data flow, not the trained model's output."};
+const EN_T=['Input','Stem: central-difference convolution (cd)','The four PDC types','Stages and max-pooling','Side output: CDCM + CSAM','Upsample to full size','Fusion and sigmoid'];
+const EN_C=['A 32×32 image enters the network. The model takes the 3 RGB channels; this demo mixes them into one (luminance) so it reads clearly.',
+'A 3×3 window slides over the image. At each position it subtracts the centre pixel from its 8 neighbours and sums: flat areas give 0, sharp changes give high values. The right map fills pixel by pixel.',
+'Each block uses one of four differences: against the centre (cd), between adjacent ring neighbours (ad), between the outer 5×5 ring and the inner one (rd), or a plain convolution (cv). Every stage repeats the pattern cd → ad → rd → cv.',
+'Entering stages 2, 3 and 4, a 2×2 max-pool keeps the highest value of each block: resolution halves and channels double. Deeper stages see more context with less detail.',
+'Each stage has its own side output. CDCM sums 4 dilated convolutions (5, 7, 9, 11) to look far without losing resolution; CSAM computes a 0–1 attention mask that suppresses noise. A 1×1 conv leaves a single channel.',
+'The 4 side outputs are bilinearly upsampled to 32×32. Deep sides are blurry but mark the large contours; side 1 keeps the fine detail.',
+'A 1×1 convolution sums the 4 sides with learned weights (they start at ¼; here, illustratively, side 1 weighs most), and the sigmoid turns the result into an edge probability between 0 and 1. That map is what gets scored against human annotations (ODS/OIS).'];
+const tr=s=>LANG==='en'&&EN[s]!==undefined?EN[s]:s;
+const tT=i=>LANG==='en'?EN_T[i]:steps[i].t,tC=i=>LANG==='en'?EN_C[i]:steps[i].c;
+document.documentElement.lang=LANG;
+const N=32,W=680,H=330,cv=document.getElementById('cv'),dpr=EXPORT?1:(window.devicePixelRatio||1);
 cv.width=W*dpr;cv.height=H*dpr;const ctx=cv.getContext('2d');ctx.scale(dpr,dpr);
 const F=getComputedStyle(document.body).fontFamily;
-const ink=()=>getComputedStyle(document.body).color;
+const ink=()=>EXPORT?'#c9c8c2':getComputedStyle(document.body).color;
 const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
 const img=[];
 for(let y=0;y<N;y++)for(let x=0;x<N;x++){
@@ -79,14 +102,14 @@ const T=['cd','ad','rd','cv'],maps=T.map(t=>pdc(gray,N,t)),stem=maps[0];
 const s1=new Float32Array(N*N);for(let i=0;i<N*N;i++)s1[i]=(maps[0][i]+maps[1][i]+maps[2][i]+maps[3][i])/4;
 const st=[norm(s1)];for(let k=1;k<4;k++){const n=N>>(k-1);st.push(norm(blur(pool(st[k-1],n),n/2)))}
 const sides=st.map((a,k)=>side(a,N>>k)),ups=sides.map((a,k)=>up(a,N>>k));
-const FW=[0.6,0.22,0.12,0.06],fused=new Float32Array(N*N);for(let i=0;i<N*N;i++)fused[i]=FW[0]*ups[0][i]+FW[1]*ups[1][i]+FW[2]*ups[2][i]+FW[3]*ups[3][i];
+const FW=[0.7,0.18,0.08,0.04],fused=new Float32Array(N*N);for(let i=0;i<N*N;i++)fused[i]=FW[0]*ups[0][i]+FW[1]*ups[1][i]+FW[2]*ups[2][i]+FW[3]*ups[3][i];
 const stops=[[0,[16,19,28]],[0.4,[92,42,110]],[0.7,[224,102,58]],[1,[255,236,170]]];
 const lut=[...Array(8)].map((_,q)=>{const v=q/7;for(let i=1;i<stops.length;i++)if(v<=stops[i][0]+1e-9){const[a,ca]=stops[i-1],[b,cb]=stops[i],t=(v-a)/(b-a);return`rgb(${ca.map((c,j)=>Math.round(c+(cb[j]-c)*t)).join(',')})`}});
 const cm=v=>lut[Math.round(Math.max(0,Math.min(1,v))*7)];
 const gm=v=>{const g=Math.round(v*255);return`rgb(${g},${g},${g})`};
 function cells(n,x0,y0,size,col,reveal=n*n){const c=size/n,g=c>=8?1:0;ctx.fillStyle='#0b0d14';ctx.fillRect(x0,y0,size,size);for(let i=0;i<Math.min(reveal,n*n);i++){ctx.fillStyle=col(i);ctx.fillRect(x0+(i%n)*c,y0+Math.floor(i/n)*c,c-g,c-g)}}
 const rgbCol=i=>`rgb(${img[i].join(',')})`;
-function label(s,x,y,al='center',sz=12){ctx.fillStyle=ink();ctx.font=`${sz}px ${F}`;ctx.textAlign=al;ctx.textBaseline='middle';ctx.fillText(s,x,y)}
+function label(s,x,y,al='center',sz=12){ctx.fillStyle=ink();ctx.font=`${sz}px ${F}`;ctx.textAlign=al;ctx.textBaseline='middle';ctx.fillText(tr(s),x,y)}
 function box(x,y,w,h,c,lw=2){ctx.strokeStyle=c;ctx.lineWidth=lw;ctx.strokeRect(x,y,w,h)}
 const X4=[20,186,352,518];
 const tint=(v,ch)=>{const lo=v*0.15|0;return ch===0?`rgb(${v},${lo},${lo})`:ch===1?`rgb(${lo},${v},${lo})`:`rgb(${lo},${lo},${v})`};
@@ -136,30 +159,47 @@ const steps=[
 }},
 {t:'Reescalar al tamaño original',c:'Las 4 salidas laterales se reescalan con interpolación bilineal a 32×32. Los lados profundos quedan borrosos pero marcan los contornos grandes; el lado 1 conserva el detalle fino.',dur:4000,draw(p){
  const a=Math.min(1,Math.max(0,(p-0.2)/0.6));
- sides.forEach((s,k)=>{const n=N>>k;cells(n,X4[k],50,128,i=>cm(s[i]));ctx.globalAlpha=a;cells(N,X4[k],50,128,i=>cm(ups[k][i]));ctx.globalAlpha=1;label('lado '+(k+1),X4[k]+64,198);label(k?'↑ ×'+(1<<k):'ya en 32×32',X4[k]+64,216)});
+ sides.forEach((s,k)=>{const n=N>>k;cells(n,X4[k],50,128,i=>cm(s[i]));ctx.globalAlpha=a;cells(N,X4[k],50,128,i=>cm(ups[k][i]));ctx.globalAlpha=1;label(tr('lado ')+(k+1),X4[k]+64,198);label(k?'↑ ×'+(1<<k):'ya en 32×32',X4[k]+64,216)});
  label(a<1?'bloques → interpolación bilineal':'todos a 32×32, listos para fusionar',340,262);
 }},
 {t:'Fusión y sigmoide',c:'Una convolución 1×1 suma los 4 lados con pesos aprendidos (empiezan en ¼; aquí, ilustrativos, el lado 1 pesa más), y la sigmoide convierte el resultado en probabilidad de borde entre 0 y 1. Ese mapa es el que se compara con las anotaciones humanas (ODS/OIS).',dur:5000,draw(p){
- ups.forEach((u,k)=>{const y=20+k*76;cells(N,20,y,64,i=>cm(u[i]));label('lado '+(k+1),116,y+24);label('w = '+FW[k],116,y+42);
+ ups.forEach((u,k)=>{const y=20+k*76;cells(N,20,y,64,i=>cm(u[i]));label(tr('lado ')+(k+1),116,y+24);label('w = '+FW[k],116,y+42);
   ctx.strokeStyle=ink();ctx.globalAlpha=0.6;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(150,y+32);ctx.lineTo(186,163);ctx.stroke();ctx.globalAlpha=1});
  ctx.strokeStyle=ink();ctx.lineWidth=1;ctx.strokeRect(188,141,60,44);label('Σ wᵢ·ladoᵢ',218,163);
  const sx=270,sy=110,sw=110,sh=100;ctx.strokeRect(sx,sy,sw,sh);ctx.beginPath();for(let i=0;i<=sw;i++){const z=(i/sw-0.5)*12,v=1/(1+Math.exp(-z));if(i)ctx.lineTo(sx+i,sy+sh-v*sh);else ctx.moveTo(sx,sy+sh-v*sh)}ctx.stroke();label('sigmoide',sx+sw/2,sy+sh+16);
  const zi=Math.min(1,p*1.2),z=(zi-0.5)*12;ctx.fillStyle='#ffd34d';ctx.beginPath();ctx.arc(sx+zi*sw,sy+sh-sh/(1+Math.exp(-z)),4,0,7);ctx.fill();
  label('→',395,163,'center',16);
- const k=1+p*11;cells(N,404,40,256,i=>cm(1/(1+Math.exp(-k*(fused[i]-0.42)))));label('mapa de bordes final',532,310);
+ const k=1+p*11;cells(N,404,40,256,i=>cm(1/(1+Math.exp(-k*(fused[i]-0.5)))));label('mapa de bordes final',532,310);
  if(p>0.6){ctx.globalAlpha=Math.min(1,(p-0.6)/0.3);cells(N,286,250,48,rgbCol);label('entrada',310,310);ctx.globalAlpha=1}
 }}
 ];
 let step=0,t0=Date.now(),playing=true;
 const pills=document.getElementById('pills');
-steps.forEach((_,i)=>{const s=document.createElement('span');s.className='pill';s.title='Paso '+(i+1);s.onclick=()=>go(i);pills.appendChild(s)});
-function ui(){const S=steps[step];document.getElementById('ttl').textContent=`${step+1}/${steps.length} · ${S.t}`;document.getElementById('cap').textContent=S.c;[...pills.children].forEach((e,i)=>e.classList.toggle('on',i===step));document.getElementById('play').textContent=playing?'Pausa':'Reproducir'}
+steps.forEach((_,i)=>{const s=document.createElement('span');s.className='pill';s.title=tr('Paso ')+(i+1);s.onclick=()=>go(i);pills.appendChild(s)});
+function ui(){const S=steps[step];document.getElementById('ttl').textContent=`${step+1}/${steps.length} · ${tT(step)}`;document.getElementById('cap').textContent=tC(step);[...pills.children].forEach((e,i)=>e.classList.toggle('on',i===step));document.getElementById('play').textContent=tr(playing?'Pausa':'Reproducir')}
 function go(s){step=(s+steps.length)%steps.length;t0=Date.now();ui()}
 document.getElementById('prev').onclick=()=>go(step-1);
 document.getElementById('next').onclick=()=>go(step+1);
 document.getElementById('play').onclick=()=>{playing=!playing;if(playing&&Date.now()-t0>steps[step].dur)go(step+1);ui()};
 function frame(){const S=steps[step],ms=Date.now()-t0,p=Math.min(1,ms/S.dur);ctx.clearRect(0,0,W,H);try{S.draw(p,ms)}catch(e){console.error(e)}if(playing&&ms>S.dur+3000)go(step+1)}
-ui();frame();setInterval(frame,33);
+if(EXPORT){
+ const fc=document.createElement('canvas'),FH=470;fc.width=W;fc.height=FH;const f=fc.getContext('2d'),out=[];
+ const wrap=(t,x,y,mw,lh)=>{let line='';for(const w of t.split(' ')){const tt=line?line+' '+w:w;if(f.measureText(tt).width>mw){f.fillText(line,x,y);line=w;y+=lh}else line=tt}f.fillText(line,x,y)};
+ const fps=+(Q.get('fps')||8),hold=1500;
+ steps.forEach((S,s)=>{for(let t=0;t<=S.dur+hold;t+=1000/fps){ctx.clearRect(0,0,W,H);S.draw(Math.min(1,t/S.dur),t);
+  f.fillStyle='#17171a';f.fillRect(0,0,W,FH);
+  f.fillStyle='#ecebe6';f.font=`500 15px ${F}`;f.textBaseline='middle';f.textAlign='left';f.fillText(`${s+1}/${steps.length} · ${tT(s)}`,20,22);
+  f.drawImage(cv,0,38);
+  f.fillStyle='#a3a29b';f.font=`13px ${F}`;f.textBaseline='alphabetic';wrap(tC(s),20,392,640,19);
+  f.fillStyle='#6b6a64';f.font=`11px ${F}`;f.fillText(tr(NOTE),20,FH-10);
+  out.push(fc.toDataURL('image/png'))}});
+ if(Q.has('post')){(async()=>{for(let i=0;i<out.length;i++){const b=await (await fetch(out[i])).blob();await fetch('/frame/'+String(i).padStart(4,'0'),{method:'POST',body:b})}document.title='done '+out.length})()}
+ else{const pre=document.createElement('pre');pre.id='frames';pre.textContent=out.join('\n');document.body.innerHTML='';document.body.appendChild(pre)}
+}else{
+ document.getElementById('h1').textContent=tr('PiDi-Edge, paso a paso');document.getElementById('note').textContent=tr(NOTE);
+ document.getElementById('prev').textContent='← '+tr('Anterior');document.getElementById('next').textContent=tr('Siguiente')+' →';
+ ui();frame();setInterval(frame,33);
+}
 </script>
 </body>
 </html>
