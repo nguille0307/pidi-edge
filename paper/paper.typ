@@ -47,10 +47,11 @@
 
 #block(inset: (x: 1.2cm))[
   *Abstract.* We train three lightweight edge detectors whose architecture, parameter count and cost are
-  identical to PiDiNet-Tiny, PiDiNet-Small and PiDiNet, so that any difference in accuracy comes from the
-  training recipe alone. With one recipe per dataset, the 88k-parameter Nano model beats TEED on BIPEDv2
-  (ODS #n("A4.mean") vs #n("A4.rival"), Δ #sn("A4.delta") #ci("A4"), mean of three seeds), and the larger
-  models widen the margin. On BSDS500 the same family falls short of the official PiDiNet checkpoints by
+  identical to PiDiNet-Tiny, PiDiNet-Small and PiDiNet, so that against PiDiNet, trained on nearly the same
+  data, any difference in accuracy comes from the training recipe. With one recipe per dataset, the
+  88k-parameter Nano model beats TEED on BIPEDv2 (ODS #n("A4.mean") vs #n("A4.rival"), Δ #sn("A4.delta")
+  #ci("A4"), mean of three seeds), and the larger models widen the margin; TEED has the same training data
+  but a smaller network, so this gain belongs to architecture and recipe together. On BSDS500 the same family falls short of the official PiDiNet checkpoints by
   #fx(-val("A1.delta"), 3)–#fx(-val("A2.delta"), 3) ODS at every size. The hypotheses, verdict rules and
   test scope were fixed in advance, the evaluator was validated against the MATLAB benchmark, rivals were
   re-measured in the same harness, and the official tests were opened once. A script recomputes every
@@ -68,8 +69,9 @@ sets only once, after training had finished.
 
 Contributions: (i) PiDi-Edge Nano / Small / Base, byte-for-byte the PiDiNet-Tiny / -Small / PiDiNet
 architecture (equal parameters, GMAC and measured CPU latency); (ii) a fair, pre-registered comparison
-with multi-seed paired bootstrap confidence intervals; (iii) the result that a per-dataset recipe beats
-TEED on BIPEDv2 at all three sizes but does not reach PiDiNet on BSDS500; (iv) a public record, including
+with multi-seed paired bootstrap confidence intervals; (iii) the result that PiDiNet's network with a
+per-dataset recipe beats TEED on BIPEDv2 at all three sizes, using TEED's training data at a higher cost, but
+does not reach PiDiNet on BSDS500; (iv) a public record, including
 the ideas that failed, and a verifier that recomputes every reported number.
 
 = Model
@@ -228,8 +230,11 @@ trade-off.
 
 = Discussion and limitations
 
-With the architecture fixed, the recipe decides the ranking: the same network that loses to PiDiNet on
-BSDS beats TEED on BIPEDv2, and the BSDS-row models generalize better to UDED than PiDiNet does. We could
+The two comparisons isolate different things. Against PiDiNet the network is identical and the data nearly
+so, and the official recipe still wins on BSDS. Against TEED the data is identical but the network is not:
+the BIPEDv2 gain measures our architecture and recipe together, and we did not train TEED with our recipe to
+separate them. Nor did we ablate which part of the recipe matters (loss, augmentation or data mix). The
+BSDS-row models do generalize better to UDED than PiDiNet trained on the same data. We could
 not close the BSDS gap. Untested suspects are our reconstruction of the VOC training data (the original
 package is no longer available), input normalization and full-image training; this test set is spent and
 will not be used to tune them. Further limitations: Nano and Base inherit the Small recipe without their

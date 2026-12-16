@@ -88,11 +88,15 @@ Median [Q1–Q3] of 20 rounds after 3 warm-up rounds, on one laptop CPU. Generat
 ## Where it wins, where it loses
 
 - **BIPEDv2:** all three sizes beat TEED on ODS, OIS and AP, but TEED is smaller and about twice as
-  fast. More accurate at a higher cost, not a better trade-off.
+  fast. More accurate at a higher cost, not a better trade-off. Same training data as TEED but a
+  larger network, so the gain is architecture and recipe together; they were not separated.
 - **BSDS500:** at identical architecture and speed, the official PiDiNet checkpoints are better at
   every size. For BSDS-style object contours, use PiDiNet.
 - **UDED-29:** TEED has the best ODS and OIS; our BIPED-recipe models come next, and the
   BSDS-recipe models generalize better than PiDiNet trained on the same data.
+- **What differs from PiDiNet:** only the training recipe (loss, schedule, augmentation and a
+  per-dataset data mix); the network is identical and the data nearly so. Which part of the recipe
+  matters was not ablated.
 - **Why use it:** a drop-in, retrained replacement for PiDiNet at each size, a BIPED-style detector
   more accurate than TEED, and a record in which every number can be recomputed.
 

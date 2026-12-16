@@ -888,6 +888,6 @@ Según lo fijado: "PiDi-Edge Nano supera a TEED en BIPEDv2". El coste **no es ig
 
 1. **Misma arquitectura, otra receta.** Con el coste idéntico, las diferencias con PiDiNet son solo de entrenamiento y datos.
 2. **BSDS:** la receta de PiDiNet (BSDS aumentado + su VOC) sigue ~0,01 por delante. Nuestra VOC se reconstruyó con una regla propia porque el paquete original ya no existe; es la sospechosa principal, junto con la normalización de entrada y el entrenamiento a imagen completa.
-3. **BIPED:** nuestra receta por dataset (solo BIPEDv2, `rot90`, 40k) supera a TEED con holgura en los tres tamaños.
+3. **BIPED:** nuestra receta por dataset (solo BIPEDv2, `rot90`, 40k) supera a TEED con holgura en los tres tamaños. Usa los mismos datos que TEED pero una red más grande y más lenta, así que la ganancia es de arquitectura y receta juntas; no se separaron (no entrenamos TEED con nuestra receta). Tampoco se ablacionó qué parte de la receta aporta.
 4. **Generalización:** la fila BSDS generaliza a UDED mejor que PiDiNet (+0,02–0,03), y la fila BIPED queda cerca de TEED (−0,01–0,02), que fue diseñado con UDED como referencia.
 5. **Límite declarado:** los números de BIPEDv2 de otros papers no se comparan directamente (versiones de etiquetas y protocolos distintos); solo TEED se midió en este arnés.
