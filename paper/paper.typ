@@ -247,6 +247,7 @@ The repository contains the code, the frozen training plans, split manifests wit
 images), the validation records of every experiment, the pre-registration history and the per-image test
 counts. `verify.py` recomputes all scores, claims and decisions from those counts and writes
 `numbers.json`; this paper reads its numbers from that file when it is compiled. The 18 final checkpoints
-are released with their hashes, and an interactive demo runs them in the browser.
+are released with their hashes as a GitHub release, and a small Gradio app in the repository runs them
+on CPU.
 
 #bibliography("refs.bib", style: "ieee")

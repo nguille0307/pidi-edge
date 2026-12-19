@@ -645,9 +645,9 @@
   },
   "paper/paper.typ": {
    "lab_path": "experiments/neural_edge_pidi/paper/paper.typ",
-   "lab_sha256": "8e44c1e0b576947130817c77b0df69b855ccd0abdff80811e78141acfeaeadbe",
+   "lab_sha256": "0b2e1270a45c42f3beaa6ad2b7124527a4bfc15c9f1e7b5f9b79c0239a0e63bb",
    "lab_tracked": true,
-   "public_sha256": "8e44c1e0b576947130817c77b0df69b855ccd0abdff80811e78141acfeaeadbe",
+   "public_sha256": "0b2e1270a45c42f3beaa6ad2b7124527a4bfc15c9f1e7b5f9b79c0239a0e63bb",
    "redacted": false,
    "substitutions": []
   },
@@ -898,7 +898,7 @@
    ]
   }
  },
- "lab_commit": "756571ddde55598271b81d9b65df9836f316ae77",
+ "lab_commit": "dd7d8fe321bde63e0ce4f546a6ea233ced264fcf",
  "substitutions": [
   [
    "kernelft_model_lab",

@@ -101,6 +101,24 @@ Median [Q1–Q3] of 20 rounds after 3 warm-up rounds, on one laptop CPU. Generat
   more accurate than TEED, and a record in which every number can be recomputed.
 
 
+## Use the weights
+
+Download a checkpoint from the [v1.0 release](https://github.com/nguille0307/pidi-edge/releases/tag/v1.0) into `weights/`
+(`space/README.md` describes which recipe suits which images), then:
+
+```python
+import torch
+from pidiedge.pidi_edge import build_pidi_edge, reparameterize
+
+state = torch.load("weights/biped_nano_s0.pt", map_location="cpu", weights_only=True)
+model = build_pidi_edge(state["variant"], **state["overrides"])
+model.load_state_dict(state["model"])
+model = reparameterize(model.eval())       # plain convolutions, same output
+edges = model(image)                        # image: float RGB in [0, 1], shape (N, 3, H, W)
+```
+
+`space/` is a small Gradio app around the same code (`python space/build_space.py <dir>`).
+
 ## Check every number
 
 No dataset or GPU needed: the per-image match counts of every scored model are in the repo.
@@ -131,9 +149,10 @@ source there or in `external_numbers.json` (values quoted from other papers).
 | `PROVENANCE.json` | lab SHA-256 of every copied file and the two text substitutions applied |
 
 Datasets (BSDS500, BIPEDv2, UDED, PASCAL-Context/VOC 2010) are not redistributed; the
-split manifests record the source and hash of every file. Final weights (18 checkpoints)
-are distributed separately; their hashes are in `test/weights.json`.
+split manifests record the source and hash of every file. The 18 final checkpoints are in the
+[v1.0 release](https://github.com/nguille0307/pidi-edge/releases/tag/v1.0) with a `SHA256SUMS` file; the same hashes are in `test/weights.json`.
 
 ## License
 
-Code: MIT (see `LICENSE`). Datasets keep their own licenses (BSDS500 is research-only).
+Code: MIT (see `LICENSE`). Datasets keep their own licenses (BSDS500 is research-only); the released
+weights were trained on them, so use the weights within those terms.
