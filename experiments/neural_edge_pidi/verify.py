@@ -41,6 +41,8 @@ VAL_SETS = ("bsds_val", "biped2_val", "uded_dev")
 # README comparisons that are not "run vs the diag baseline": (name, baseline, candidate)
 EXTRA_PAIRS = [
     ("e3_full_vs_30k", ("e3", "small_ema_30k/state_030000"), ("e3", "small_ema_30k_full/state_030000")),
+    # Withdrawn as evidence: this port of PiDiNet's recipe was broken (mean BCE with Adam's coupled L2 at 1e-4
+    # collapsed most weights to zero). It is still recomputed so that the saved record can be checked.
     ("audit_ours_vs_pidinet_recipe", ("audit", "audit_pidinet_recipe_40k/state_040000"),
      ("audit", "audit_ours_bsds_full_40k/state_040000")),
     ("r1_voc11_vs_audit", ("audit", "audit_ours_bsds_full_40k/state_040000"), ("r1", "r_bsds_voc11_40k/state_040000")),

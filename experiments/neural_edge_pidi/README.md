@@ -597,7 +597,9 @@ Es un diagnóstico: no adopta nada por sí mismo. Cualquier cambio de receta que
 | `audit_ours_bsds_full_40k` | **0,7562** | **+0,019 [+0,011, +0,029]** | 0,7548 | 0,7117 |
 | `audit_pidinet_recipe_40k` | 0,7102 | −0,027 [−0,037, −0,016] | 0,7810 | 0,7323 |
 
-Comparación directa, nuestra receta frente a la de PiDiNet (ambas solo BSDS, `full`, 40k): **+0,046 [+0,036, +0,056]** en BSDS.
+Comparación directa, nuestra receta frente a la de PiDiNet (ambas solo BSDS, `full`, 40k): +0,046 [+0,036, +0,056] en BSDS.
+
+> **Comparación retirada (2026-12-21).** La copia de la receta de PiDiNet tenía un fallo nuestro. PiDiNet suma la BCE sobre los píxeles; `pidi_train.py` la promedia, pero `adam_step` mantuvo el L2 acoplado de Adam en 1e-4, que pasó a dominar el gradiente. Al final, el 85,0 % de los pesos de `audit_pidinet_recipe_40k` está por debajo de 1e-4 (0,0 % en `audit_ours_bsds_full_40k`). Ese 0,7102 no mide la receta de PiDiNet. Las corridas con AdamW, incluidas las finales, no están afectadas. Falta repetirla con `weight_decay=0`.
 
 **Conclusiones:**
 1. **El modelo no era el límite.** Con nuestra receta, solo BSDS, aumento completo y 40k pasos, el Small llega a 0,756 en BSDS val. Supera así a PiDiNet-Small entrenado solo con BSDS (0,752) y casi iguala a PiDiNet Normal (0,757), con 184K parámetros.
@@ -606,7 +608,7 @@ Comparación directa, nuestra receta frente a la de PiDiNet (ambas solo BSDS, `f
    - doblar solo los batches de BSDS a 10k aporta poco (+0,005, IC cruza 0);
    - la ganancia viene de combinar solo BSDS, aumento completo y más pasos.
    - La auditoría no separa el aumento de la duración.
-3. **Tanimoto y AdamW con coseno no eran el problema.** Con nuestro modelo, la receta de PiDiNet trasladada (Adam 5e-3 escalonado, sin Tanimoto, entrada sin normalizar, recortes de 320) queda 0,046 por debajo. No es una réplica exacta de su entrenamiento: PiDiNet usa imágenes completas, normalización de ImageNet y otro batch efectivo.
+3. **(Retirada el 2026-12-21, ver el aviso anterior.)** ~~Tanimoto y AdamW con coseno no eran el problema.~~ Con nuestro modelo, la receta de PiDiNet trasladada (Adam 5e-3 escalonado, sin Tanimoto, entrada sin normalizar, recortes de 320) queda 0,046 por debajo. No es una réplica exacta de su entrenamiento: PiDiNet usa imágenes completas, normalización de ImageNet y otro batch efectivo.
 4. **Hay que elegir.** Entrenar solo con BSDS hunde BIPEDv2 (−0,10) y el pseudo-test UDED (−0,06). La mezcla da un modelo general, y solo BSDS da el mejor número en BSDS.
 
 **Consecuencia para el benchmark:** cada fila se entrena con la receta de su dataset, como hace la literatura (PiDiNet, TEED y DexiNed entrenan por dataset):
@@ -887,7 +889,7 @@ Según lo fijado: "PiDi-Edge Nano supera a TEED en BIPEDv2". El coste **no es ig
 ### Lectura
 
 1. **Misma arquitectura, otra receta.** Con el coste idéntico, las diferencias con PiDiNet son solo de entrenamiento y datos.
-2. **BSDS:** la receta de PiDiNet (BSDS aumentado + su VOC) sigue ~0,01 por delante. Nuestra VOC se reconstruyó con una regla propia porque el paquete original ya no existe; es la sospechosa principal, junto con la normalización de entrada y el entrenamiento a imagen completa.
+2. **BSDS:** la receta de PiDiNet (BSDS aumentado + su VOC) sigue ~0,01 por delante. Nuestra VOC se reconstruyó con una regla propia porque el paquete original ya no existe; es la sospechosa principal, junto con el aumento y la mezcla que le aplicamos, el relleno negro del aumento y el entrenamiento a imagen completa. La normalización de entrada queda casi descartada: los filtros de la primera capa suman cero.
 3. **BIPED:** nuestra receta por dataset (solo BIPEDv2, `rot90`, 40k) supera a TEED con holgura en los tres tamaños. Usa los mismos datos que TEED pero una red más grande y más lenta, así que la ganancia es de arquitectura y receta juntas; no se separaron (no entrenamos TEED con nuestra receta). Tampoco se ablacionó qué parte de la receta aporta.
 4. **Generalización:** la fila BSDS generaliza a UDED mejor que PiDiNet (+0,02–0,03), y la fila BIPED queda cerca de TEED (−0,01–0,02), que fue diseñado con UDED como referencia.
 5. **Límite declarado:** los números de BIPEDv2 de otros papers no se comparan directamente (versiones de etiquetas y protocolos distintos); solo TEED se midió en este arnés.

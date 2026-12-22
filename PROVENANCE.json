@@ -34,9 +34,9 @@
   },
   "experiments/neural_edge_pidi/README.md": {
    "lab_path": "experiments/neural_edge_pidi/README.md",
-   "lab_sha256": "0bc64a05b0be932626bd4e8caa904f5331e8c9842268a07fbd6fb744050033db",
+   "lab_sha256": "a471dcee6aee8ef846e2248e94138c9e5df197033ef7f1b3e3190ceeda596447",
    "lab_tracked": true,
-   "public_sha256": "3df63954793b6e78608d200d151d5bedfac06879185ac2a5fa33c448de21e076",
+   "public_sha256": "13195e3deac89fe73ab158c2c75ade41217d8f577da283dab189bfea8ee75d95",
    "redacted": false,
    "substitutions": [
     [
@@ -632,9 +632,9 @@
   },
   "experiments/neural_edge_pidi/verify.py": {
    "lab_path": "experiments/neural_edge_pidi/verify.py",
-   "lab_sha256": "8313fd5bcdc58f94869117fc53f80cda3683504d46019870498bef5febb8ad74",
+   "lab_sha256": "0cf04236b89ad442d028ab9ae9c12f8375a003068518bd6e0737625b79c23518",
    "lab_tracked": true,
-   "public_sha256": "1404e51239e08ed66da722f2d80dd0d89046b98aa946327085e9a13c04fdb78d",
+   "public_sha256": "5c83da8008c90341f64278ad40f9635e93aaef67f883fbc3bf6362e6c79067d5",
    "redacted": false,
    "substitutions": [
     [
@@ -645,17 +645,17 @@
   },
   "paper/paper.typ": {
    "lab_path": "experiments/neural_edge_pidi/paper/paper.typ",
-   "lab_sha256": "0b2e1270a45c42f3beaa6ad2b7124527a4bfc15c9f1e7b5f9b79c0239a0e63bb",
+   "lab_sha256": "9952bd3179d0aa2dab032b5a3a5ae66e06f06df1794a02155ffd7a636ecfadbb",
    "lab_tracked": true,
-   "public_sha256": "0b2e1270a45c42f3beaa6ad2b7124527a4bfc15c9f1e7b5f9b79c0239a0e63bb",
+   "public_sha256": "9952bd3179d0aa2dab032b5a3a5ae66e06f06df1794a02155ffd7a636ecfadbb",
    "redacted": false,
    "substitutions": []
   },
   "paper/refs.bib": {
    "lab_path": "experiments/neural_edge_pidi/paper/refs.bib",
-   "lab_sha256": "99cddde2a62d07f49cd7b1c22a80478c009ef6a227191b222946b2ee9621bad5",
+   "lab_sha256": "d7af2b3635a20cedcc3f270172bd5e604fda43908d41e91ac187f571aae944cc",
    "lab_tracked": true,
-   "public_sha256": "99cddde2a62d07f49cd7b1c22a80478c009ef6a227191b222946b2ee9621bad5",
+   "public_sha256": "d7af2b3635a20cedcc3f270172bd5e604fda43908d41e91ac187f571aae944cc",
    "redacted": false,
    "substitutions": []
   },
@@ -898,7 +898,7 @@
    ]
   }
  },
- "lab_commit": "dd7d8fe321bde63e0ce4f546a6ea233ced264fcf",
+ "lab_commit": "c9aabf072fcb571529ff938caecf1abcf6e01af2",
  "substitutions": [
   [
    "kernelft_model_lab",

@@ -1,5 +1,10 @@
 # PiDi-Edge
 
+> **Status (December 2026): work in progress.** The repository is still private because changes are
+> still being added, and each one can mean rewriting parts of the code, the README or the paper. It will be
+> made public once all the work is finished. The results below come from the single opening of the official
+> tests and do not change.
+
 Lightweight edge detectors (Nano / Small / Base) with the exact architecture and cost of
 PiDiNet-Tiny / -Small / PiDiNet, trained with per-dataset recipes and compared against the
 official PiDiNet and TEED checkpoints under one validated evaluator. Everything was
@@ -50,7 +55,7 @@ opened). Our rows are the mean over seeds; rivals are the official checkpoints. 
 | Base · BIPED recipe | 2 | 0.8981 | 0.9027 | 0.9357 |
 | TEED (official) | 1 | 0.8592 | 0.8689 | 0.8945 |
 
-**UDED-29 (29 images, not used for training by any model)**
+**UDED-29 (29 images; 25 were our development guard, none in our training; PiDiNet's published training list contains 3 of them)**
 
 | Model | Seeds | ODS | OIS | AP |
 |---|---|---|---|---|
@@ -93,7 +98,7 @@ Median [Q1–Q3] of 20 rounds after 3 warm-up rounds, on one laptop CPU. Generat
 - **BSDS500:** at identical architecture and speed, the official PiDiNet checkpoints are better at
   every size. For BSDS-style object contours, use PiDiNet.
 - **UDED-29:** TEED has the best ODS and OIS; our BIPED-recipe models come next, and the
-  BSDS-recipe models generalize better than PiDiNet trained on the same data.
+  BSDS-recipe models score above PiDiNet (no intervals were computed for this set).
 - **What differs from PiDiNet:** only the training recipe (loss, schedule, augmentation and a
   per-dataset data mix); the network is identical and the data nearly so. Which part of the recipe
   matters was not ablated.
