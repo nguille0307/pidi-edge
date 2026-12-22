@@ -53,6 +53,19 @@
    "redacted": false,
    "substitutions": []
   },
+  "experiments/neural_edge_pidi/make_qualitative.py": {
+   "lab_path": "experiments/neural_edge_pidi/make_qualitative.py",
+   "lab_sha256": "780644ed17266c8f1d4a8cf2773cfc5da795008043d08053b288c58d257b7d5c",
+   "lab_tracked": true,
+   "public_sha256": "4e1558744766c1d2e86c303fd0976746439601b8cf8a2e7fb9d55345d744420e",
+   "redacted": false,
+   "substitutions": [
+    [
+     "kernelft_model_lab",
+     "pidiedge"
+    ]
+   ]
+  },
   "experiments/neural_edge_pidi/manage.py": {
    "lab_path": "experiments/neural_edge_pidi/manage.py",
    "lab_sha256": "2a43b5de61db62a18ae587e8b357dba552f4cb8232182b5756f3ccd33426a16f",
@@ -643,11 +656,91 @@
     ]
    ]
   },
+  "paper/img/chelsea_input.jpg": {
+   "lab_path": "experiments/neural_edge_pidi/paper/img/chelsea_input.jpg",
+   "lab_sha256": "e2302731a7ac5a27ade90e5163b97821ec5e3d46d05cbef688f75a90cf10a030",
+   "lab_tracked": true,
+   "public_sha256": "e2302731a7ac5a27ade90e5163b97821ec5e3d46d05cbef688f75a90cf10a030",
+   "redacted": false,
+   "substitutions": []
+  },
+  "paper/img/chelsea_nano_biped.png": {
+   "lab_path": "experiments/neural_edge_pidi/paper/img/chelsea_nano_biped.png",
+   "lab_sha256": "44e1eed2a5833dc66cdf4350d3ff71a0aad10edabf4778c25bfbbfe026871396",
+   "lab_tracked": true,
+   "public_sha256": "44e1eed2a5833dc66cdf4350d3ff71a0aad10edabf4778c25bfbbfe026871396",
+   "redacted": false,
+   "substitutions": []
+  },
+  "paper/img/chelsea_nano_bsds.png": {
+   "lab_path": "experiments/neural_edge_pidi/paper/img/chelsea_nano_bsds.png",
+   "lab_sha256": "c9db0840388f431287cefac7b8e96d9c432e75a78bf2c5b2d6194663d04873f0",
+   "lab_tracked": true,
+   "public_sha256": "c9db0840388f431287cefac7b8e96d9c432e75a78bf2c5b2d6194663d04873f0",
+   "redacted": false,
+   "substitutions": []
+  },
+  "paper/img/chelsea_pidinet_tiny.png": {
+   "lab_path": "experiments/neural_edge_pidi/paper/img/chelsea_pidinet_tiny.png",
+   "lab_sha256": "e2b441d677352a657308a0621b254f8b9d2241f84ebb80e05347fe90e691e3f7",
+   "lab_tracked": true,
+   "public_sha256": "e2b441d677352a657308a0621b254f8b9d2241f84ebb80e05347fe90e691e3f7",
+   "redacted": false,
+   "substitutions": []
+  },
+  "paper/img/chelsea_teed.png": {
+   "lab_path": "experiments/neural_edge_pidi/paper/img/chelsea_teed.png",
+   "lab_sha256": "e8806a21580c50d40878d25f26deaec4be5db278f1bd1005f1dfb567c5edd3c2",
+   "lab_tracked": true,
+   "public_sha256": "e8806a21580c50d40878d25f26deaec4be5db278f1bd1005f1dfb567c5edd3c2",
+   "redacted": false,
+   "substitutions": []
+  },
+  "paper/img/coffee_input.jpg": {
+   "lab_path": "experiments/neural_edge_pidi/paper/img/coffee_input.jpg",
+   "lab_sha256": "93e50ed1480a2a5e44fd02345a04c4d9b7a78837e2be667d74191d79ab1f4e3e",
+   "lab_tracked": true,
+   "public_sha256": "93e50ed1480a2a5e44fd02345a04c4d9b7a78837e2be667d74191d79ab1f4e3e",
+   "redacted": false,
+   "substitutions": []
+  },
+  "paper/img/coffee_nano_biped.png": {
+   "lab_path": "experiments/neural_edge_pidi/paper/img/coffee_nano_biped.png",
+   "lab_sha256": "ac1c7cae3b2971627175c2123dbd3e879abe1ce8a6deb3cc2f1b7165f6a22bc4",
+   "lab_tracked": true,
+   "public_sha256": "ac1c7cae3b2971627175c2123dbd3e879abe1ce8a6deb3cc2f1b7165f6a22bc4",
+   "redacted": false,
+   "substitutions": []
+  },
+  "paper/img/coffee_nano_bsds.png": {
+   "lab_path": "experiments/neural_edge_pidi/paper/img/coffee_nano_bsds.png",
+   "lab_sha256": "85893546f5190f1458eab8ad0d0cd037ac918349b3040a29b0a60f38dea6d36f",
+   "lab_tracked": true,
+   "public_sha256": "85893546f5190f1458eab8ad0d0cd037ac918349b3040a29b0a60f38dea6d36f",
+   "redacted": false,
+   "substitutions": []
+  },
+  "paper/img/coffee_pidinet_tiny.png": {
+   "lab_path": "experiments/neural_edge_pidi/paper/img/coffee_pidinet_tiny.png",
+   "lab_sha256": "c8b85510c3901e88a208497861db54f4cf8c3b2bb63121ee56f0b58d8dc4171b",
+   "lab_tracked": true,
+   "public_sha256": "c8b85510c3901e88a208497861db54f4cf8c3b2bb63121ee56f0b58d8dc4171b",
+   "redacted": false,
+   "substitutions": []
+  },
+  "paper/img/coffee_teed.png": {
+   "lab_path": "experiments/neural_edge_pidi/paper/img/coffee_teed.png",
+   "lab_sha256": "8d7382a234805a8031b72686a43c30d9f020bf330277ecc670918d1528193a46",
+   "lab_tracked": true,
+   "public_sha256": "8d7382a234805a8031b72686a43c30d9f020bf330277ecc670918d1528193a46",
+   "redacted": false,
+   "substitutions": []
+  },
   "paper/paper.typ": {
    "lab_path": "experiments/neural_edge_pidi/paper/paper.typ",
-   "lab_sha256": "9952bd3179d0aa2dab032b5a3a5ae66e06f06df1794a02155ffd7a636ecfadbb",
+   "lab_sha256": "19932fe35e7f8289e5a3d4ca25d907ed2d69ad257ef5691b16797a41d77a3176",
    "lab_tracked": true,
-   "public_sha256": "9952bd3179d0aa2dab032b5a3a5ae66e06f06df1794a02155ffd7a636ecfadbb",
+   "public_sha256": "19932fe35e7f8289e5a3d4ca25d907ed2d69ad257ef5691b16797a41d77a3176",
    "redacted": false,
    "substitutions": []
   },
@@ -898,7 +991,7 @@
    ]
   }
  },
- "lab_commit": "c9aabf072fcb571529ff938caecf1abcf6e01af2",
+ "lab_commit": "053504aaa01181e7d3d8ecbaf5e86ce10db38358",
  "substitutions": [
   [
    "kernelft_model_lab",

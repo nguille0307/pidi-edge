@@ -149,7 +149,7 @@ source there or in `external_numbers.json` (values quoted from other papers).
 | `experiments/neural_edge_pidi/records/` | validation-stage scores, decisions, training verification and counts |
 | `experiments/neural_edge_pidi/test/` | test lock, results, latency, rival-map hashes, weight hashes, counts |
 | `docs/` | `demo.gif` (the animation above), the interactive `demo.html` it is rendered from (English/Spanish), and the two scripts that regenerate the GIF |
-| `paper/` | the paper (Typst); every number is read from `numbers.json` at compile time: `typst compile --root . paper/paper.typ` |
+| `paper/` | the paper (Typst); every number is read from `numbers.json` at compile time: `typst compile --root . paper/paper.typ`. Figure 1 comes from `experiments/neural_edge_pidi/make_qualitative.py` |
 | `space/` | Hugging Face Space (Gradio demo); `python space/build_space.py <dir>` assembles it with the weights |
 | `PROVENANCE.json` | lab SHA-256 of every copied file and the two text substitutions applied |
 
