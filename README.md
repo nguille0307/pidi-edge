@@ -133,7 +133,8 @@ model = reparameterize(model.eval())       # plain convolutions, same output
 edges = model(image)                        # image: float RGB in [0, 1], shape (N, 3, H, W)
 ```
 
-`space/` is a small Gradio app around the same code (`python space/build_space.py <dir>`).
+`space_web/` is a demo page that runs the models in the browser (it is the Hugging Face Space, private for now);
+`space/` is the same idea as a local Gradio app.
 
 ## Check every number
 
@@ -163,7 +164,8 @@ source there or in `external_numbers.json` (values quoted from other papers).
 | `experiments/neural_edge_pidi/test/` | test lock, results, latency, rival-map hashes, weight hashes, counts |
 | `docs/` | `demo.gif` (the animation above), the interactive `demo.html` it is rendered from (English/Spanish), and the two scripts that regenerate the GIF |
 | `paper/` | the paper (Typst); every number is read from `numbers.json` at compile time: `typst compile --root . paper/paper.typ`. Figure 1 comes from `experiments/neural_edge_pidi/make_qualitative.py` |
-| `space/` | Hugging Face Space (Gradio demo); `python space/build_space.py <dir>` assembles it with the weights |
+| `space_web/` | Hugging Face Space: a static page that runs the models in the browser; `python space_web/build_web.py <dir>` exports the weights to ONNX, checks them against PyTorch and assembles it |
+| `space/` | the demo as a Gradio app for local use; `python space/build_space.py <dir>` assembles it with the weights |
 | `PROVENANCE.json` | lab SHA-256 of every copied file and the two text substitutions applied. Three modules changed after training to add wave 1; the exact code that trained the released models is at commit `a25c2f9` |
 
 Datasets (BSDS500, BIPEDv2, UDED, PASCAL-Context/VOC 2010) are not redistributed; the
