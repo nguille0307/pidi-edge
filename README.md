@@ -1,9 +1,11 @@
 # PiDi-Edge
 
-> **Status (December 2026): work in progress.** The repository is still private because changes are
-> still being added, and each one can mean rewriting parts of the code, the README or the paper. It will be
-> made public once all the work is finished. The results below come from the single opening of the official
-> tests and do not change.
+> **Try it in your browser:** [the demo on Hugging Face](https://huggingface.co/spaces/guille0307/pidi-edge). The models run on
+> your device, so your image is not uploaded.
+>
+> **Status (December 2026): first version, still being improved.** The results below come from the single
+> opening of the official tests and do not change. Five improvement runs are pre-registered and have not been
+> launched (see [`CONCLUSIONS.md`](experiments/neural_edge_pidi/CONCLUSIONS.md)).
 
 Lightweight edge detectors (Nano / Small / Base) with the exact architecture and cost of
 PiDiNet-Tiny / -Small / PiDiNet, trained with per-dataset recipes and compared against the
@@ -133,7 +135,8 @@ model = reparameterize(model.eval())       # plain convolutions, same output
 edges = model(image)                        # image: float RGB in [0, 1], shape (N, 3, H, W)
 ```
 
-`space_web/` is a demo page that runs the models in the browser (it is the Hugging Face Space, private for now);
+`space_web/` is a demo page that runs the models in the browser ([the Hugging Face Space](https://huggingface.co/spaces/guille0307/pidi-edge)),
+with an option to draw the edges in the photo's own colours;
 `space/` is the same idea as a local Gradio app.
 
 ## Check every number

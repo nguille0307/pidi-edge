@@ -25,6 +25,9 @@ the image is never uploaded anywhere.
 - **BSDS recipe** (BSDS500 + PASCAL VOC): object contours, as annotated in BSDS500.
 - **General mix**: trained on both kinds of data.
 
+**Keep the photo's colours** (optional) copies the photo's colours onto the edges, on black. It is a drawing step
+after the model: the edges and the scores below do not change.
+
 The weights are the first training seed of each model.
 
 ## What to expect
@@ -44,9 +47,12 @@ ODS (0 to 1, higher is better) on tests opened once; mean of 3 seeds (2 for Base
   test for us, because 25 of its 29 images guided our development.
 - The network is PiDiNet's; only the training differs.
 
-**Work in progress (December 2026).** Five improvement runs are prepared and not launched. The GitHub
-repository, with the conclusions, the pre-registration record and a script that recomputes the test results,
-stays private until the work is finished.
+**First version, still being improved (December 2026).** Five improvement runs are prepared and not launched. The
+conclusions, the pre-registration record and a script that recomputes the test results are in the
+[GitHub repository](https://github.com/nguille0307/pidi-edge).
+
+**License.** The code is MIT. The weights were trained on BSDS500 (research-only), PASCAL VOC and BIPEDv2, so use
+them within the terms of those datasets.
 
 Example images come from scikit-image's bundled data: `astronaut` (NASA, public domain),
 `coffee` (Rachel Michetti, CC0) and `chelsea` (Stéfan van der Walt, CC0).

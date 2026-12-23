@@ -44,7 +44,7 @@
 #let sans = ("Segoe UI", "Libertinus Serif")
 #let small(body) = text(font: sans, size: 7.5pt, body)
 
-#set document(title: "PiDi-Edge")
+#set document(title: "PiDi-Edge", author: "Nelson Guillermo Sanchez Beard")
 #set page(paper: "a4", margin: (x: 1.9cm, top: 1.5cm, bottom: 1.6cm), footer: context [
   #set text(font: sans, size: 7.5pt, fill: muted)
   PiDi-Edge #h(1fr) #counter(page).display("1 / 1", both: true)
@@ -82,7 +82,7 @@
   #v(-0.75em)
   #text(font: sans, size: 11.2pt)[Same architecture as PiDiNet, one recipe per dataset, and a pre-registered\ one-shot test against PiDiNet and TEED]
   #v(-0.35em)
-  #small[[AUTHOR NAME] #h(0.7em) · #h(0.7em) Draft, December 2026 #h(0.7em) · #h(0.7em) #link("https://github.com/nguille0307/pidi-edge")[github.com/nguille0307/pidi-edge]]
+  #small[Nelson Guillermo Sanchez Beard #h(0.7em) · #h(0.7em) Draft, December 2026 #h(0.7em) · #h(0.7em) #link("https://github.com/nguille0307/pidi-edge")[github.com/nguille0307/pidi-edge]]
 ]
 
 #let card(c, big, what) = block(width: 100%, height: 1.75cm, inset: (x: 8pt, y: 7pt), fill: tint, stroke: (left: 2.5pt + c))[

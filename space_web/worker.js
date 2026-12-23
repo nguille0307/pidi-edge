@@ -7,13 +7,11 @@ ort.env.wasm.numThreads = 1; // several threads need cross-origin isolation, whi
 const sessions = new Map();
 let last = null; // { key, probability, ms }: thinning and threshold reuse the last map
 
-function session(model) {
-  if (!sessions.has(model)) {
-    const loading = ort.InferenceSession.create(`models/${model}.onnx`, { executionProviders: ["wasm"] });
-    loading.catch(() => sessions.delete(model));
-    sessions.set(model, loading);
-  }
-  return sessions.get(model);
+/** The page downloads the model and sends its bytes: in a private Space, requests made from here are refused. */
+function load(model, bytes) {
+  const loading = ort.InferenceSession.create(bytes, { executionProviders: ["wasm"] });
+  loading.catch(() => {}); // reported by the run that needs it
+  sessions.set(model, loading);
 }
 
 const reflect = (i, n) => {
@@ -82,7 +80,7 @@ export function thin(probability, rgba, width, height) {
 
 async function infer({ key, model, rgba, width, height }) {
   if (last?.key === key) return last;
-  const net = await session(model);
+  const net = await sessions.get(model);
   const input = toTensor(rgba, width, height), start = performance.now();
   const { y } = await net.run({ x: input });
   const ms = performance.now() - start, padded = input.dims[3], probability = new Float32Array(width * height);
@@ -96,6 +94,7 @@ async function infer({ key, model, rgba, width, height }) {
 let queue = Promise.resolve(); // one run at a time: a session cannot run twice at once
 let newest = 0;
 self.onmessage = ({ data }) => {
+  if (data.bytes) return load(data.model, data.bytes);
   newest = data.id;
   queue = queue.then(async () => {
     if (data.id !== newest) return; // a later request replaced this one

@@ -71,8 +71,7 @@ with gr.Blocks(title="PiDi-Edge") as demo:
         "Lightweight edge detectors with exactly the architecture and cost of PiDiNet-Tiny / -Small / PiDiNet, "
         "trained with per-dataset recipes. The *BSDS recipe* models follow object contours; the *BIPED recipe* "
         "models mark every visible edge, texture included. Weights are the first training seed of each model "
-        f"(not hand-picked). Code, pre-registration and every reported number: [{REPO_URL}]({REPO_URL}) "
-        "(private until the work is finished)."
+        f"(not hand-picked). Code, pre-registration and every reported number: [{REPO_URL}]({REPO_URL})."
     )
     with gr.Accordion("Which model should I use, and how good is it?", open=False):
         gr.Markdown(RESULTS)

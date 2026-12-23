@@ -66,6 +66,7 @@ def main(out: Path) -> None:
         print(f"{key}: largest difference from PyTorch {difference:.1e}")
         if difference > 1e-4:
             raise SystemExit(f"{key}: the exported model does not match")
+    # Hugging Face stores binary files as LFS
     (out / ".gitattributes").write_text("*.onnx filter=lfs diff=lfs merge=lfs -text\n"
                                         "*.jpg filter=lfs diff=lfs merge=lfs -text\n", encoding="utf-8")
     print(f"Space ready in {out}")

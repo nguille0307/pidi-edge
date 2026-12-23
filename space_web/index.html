@@ -45,6 +45,7 @@ input[type=range]:not(#wipe) { width: 100%; accent-color: var(--accent); margin:
 .row output { font-variant-numeric: tabular-nums; }
 .check { display: flex; gap: 8px; align-items: center; font-weight: 600; }
 .check input { accent-color: var(--accent); width: 18px; height: 18px; margin: 0; }
+.hint { margin: 4px 0 0 26px; font-size: .88rem; }
 #save { padding: 9px 12px; }
 .scroll { overflow-x: auto; }
 table { border-collapse: collapse; min-width: 560px; width: 100%; font-variant-numeric: tabular-nums; }
@@ -109,6 +110,10 @@ ul { padding-left: 20px; }
         <input type="range" id="threshold" min="0" max="0.95" step="0.05" value="0">
       </div>
       <label class="check"><input type="checkbox" id="thin">Thin edges to one line</label>
+      <div>
+        <label class="check"><input type="checkbox" id="colour" aria-describedby="colourHint">Keep the photo's colours</label>
+        <p class="hint soft" id="colourHint">Each edge takes the colour of the photo at that point, on black.</p>
+      </div>
       <button id="save" type="button" disabled>Download edges (PNG)</button>
     </div>
   </div>
@@ -131,12 +136,15 @@ ul { padding-left: 20px; }
     <li>On UDED-29, TEED scores highest (0.8282; our best is Small with the BIPED recipe, 0.8172). It is not a clean
       test for us, because 25 of its 29 images guided our development.</li>
     <li>The network is PiDiNet's; only the training differs.</li>
+    <li>"Keep the photo's colours" only paints the edges the model already found. It does not change the edges or the
+      scores above.</li>
   </ul>
 
-  <h2>Work in progress</h2>
+  <h2>First version, still being improved</h2>
   <p>Five improvement runs are prepared and not launched (December 2026). The code, the conclusions and a script that
-    recomputes the test results are at <a href="https://github.com/nguille0307/pidi-edge">github.com/nguille0307/pidi-edge</a>,
-    which stays private until the work is finished.</p>
+    recomputes the test results are at <a href="https://github.com/nguille0307/pidi-edge" target="_blank" rel="noopener">github.com/nguille0307/pidi-edge</a>.</p>
+  <p>The code is MIT. The weights were trained on BSDS500 (research-only), PASCAL VOC and BIPEDv2, so use them within
+    the terms of those datasets.</p>
   <p class="soft">Example images from scikit-image: astronaut (NASA, public domain), coffee (Rachel Michetti, CC0) and
     chelsea (Stéfan van der Walt, CC0). Models run with ONNX Runtime Web, loaded from jsDelivr.</p>
 </main>
@@ -144,17 +152,32 @@ ul { padding-left: 20px; }
 <script type="module">
 const $ = (id) => document.getElementById(id);
 const EXAMPLES = { astronaut: "Astronaut", chelsea: "Cat", coffee: "Coffee cup" };
-const worker = new Worker("worker.js", { type: "module" });
+const worker = new Worker("worker.js?v=2", { type: "module" });
 const photo = $("photo"), edges = $("edges");
 let bitmap = null, imageId = 0, runId = 0, map = null, timer = 0;
 
 const say = (text, error = false) => { $("status").textContent = text; $("status").className = error ? "error" : ""; };
 
-function request() {
+const models = new Map(); // name → promise that ends when the worker has the model
+function sendModel(name) {
+  if (!models.has(name)) {
+    const sending = (async () => {
+      const response = await fetch(`models/${name}.onnx`);
+      if (!response.ok) throw new Error(`error ${response.status}`);
+      worker.postMessage({ model: name, bytes: await response.arrayBuffer() });
+    })();
+    sending.catch(() => models.delete(name)); // so the next try downloads it again
+    models.set(name, sending);
+  }
+  return models.get(name);
+}
+
+async function request() {
   if (!bitmap) return;
+  const id = ++runId, model = $("model").value;
   const scale = Math.min(1, $("side").value / Math.max(bitmap.width, bitmap.height));
   const width = Math.max(1, Math.round(bitmap.width * scale)), height = Math.max(1, Math.round(bitmap.height * scale));
-  const key = `${imageId}/${$("model").value}/${width}x${height}`;
+  const key = `${imageId}/${model}/${width}x${height}`;
   if (photo.dataset.shown !== `${imageId}/${width}x${height}`) {
     for (const canvas of [photo, edges]) { canvas.width = width; canvas.height = height; }
     const context = photo.getContext("2d", { willReadFrequently: true });
@@ -165,16 +188,23 @@ function request() {
   }
   const rgba = photo.getContext("2d").getImageData(0, 0, width, height).data;
   say("Finding edges…");
-  worker.postMessage({ id: ++runId, key, model: $("model").value, rgba, width, height, thin: $("thin").checked });
+  try { await sendModel(model); } catch (error) {
+    if (id === runId) say(`The model could not be downloaded (${error.message}). Try again.`, true);
+    return;
+  }
+  if (id !== runId) return; // a later request replaced this one
+  worker.postMessage({ id, key, model, rgba, width, height, thin: $("thin").checked });
 }
 
 function paint() {
   if (!map) return;
   const context = edges.getContext("2d"), image = context.createImageData(edges.width, edges.height);
   const threshold = Number($("threshold").value);
+  // optional last step: copy the photo's colours onto the edges, on black. The edges themselves do not change.
+  const source = $("colour").checked ? photo.getContext("2d").getImageData(0, 0, photo.width, photo.height).data : null;
   for (let i = 0; i < map.length; i++) {
     const value = threshold > 0 ? (map[i] >= threshold ? 1 : 0) : map[i];
-    image.data[4 * i] = image.data[4 * i + 1] = image.data[4 * i + 2] = 255 * (1 - value); // dark edges on white
+    for (let c = 4 * i; c < 4 * i + 3; c++) image.data[c] = source ? source[c] * value : 255 * (1 - value); // or dark on white
     image.data[4 * i + 3] = 255;
   }
   context.putImageData(image, 0, 0);
@@ -211,11 +241,12 @@ const labels = () => {
 };
 $("side").oninput = () => { labels(); later(); };
 $("threshold").oninput = () => { labels(); paint(); };
+$("colour").onchange = paint;
 $("model").onchange = $("thin").onchange = request;
 $("wipe").oninput = () => $("view").style.setProperty("--cut", `${$("wipe").value}%`);
 $("file").onchange = () => { if ($("file").files[0]) open($("file").files[0]); $("file").value = ""; };
 $("save").onclick = () => edges.toBlob((blob) => {
-  const link = Object.assign(document.createElement("a"), { href: URL.createObjectURL(blob), download: "pidi-edge.png" });
+  const link = Object.assign(document.createElement("a"), { href: URL.createObjectURL(blob), download: $("colour").checked ? "pidi-edge-colour.png" : "pidi-edge.png" });
   link.click(); setTimeout(() => URL.revokeObjectURL(link.href), 1000);
 });
 const stage = $("stage");
