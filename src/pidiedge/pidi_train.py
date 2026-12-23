@@ -72,13 +72,17 @@ def tanimoto(probability: torch.Tensor, target: torch.Tensor, valid: torch.Tenso
 
 
 def pidi_loss(final: torch.Tensor, aux: tuple[torch.Tensor, ...], target: torch.Tensor,
-              valid: torch.Tensor, tanimoto_weight: float = 0.3, loss_name: str = "bce") -> torch.Tensor:
-    """Deep supervision on 6 maps (4 sides, fusion, final) + Tanimoto on the final map."""
+              valid: torch.Tensor, tanimoto_weight: float = 0.3, loss_name: str = "bce",
+              soft: torch.Tensor | None = None) -> torch.Tensor:
+    """Deep supervision on 6 maps (4 sides, fusion, final) + Tanimoto on the final map.
+
+    ``soft`` replaces the label in every BCE; class weights and Tanimoto keep the hard label.
+    """
     if loss_name not in LOSSES:
         raise ValueError(f"unknown loss {loss_name!r}")
     maps = (final, *aux)
     focal = loss_name == "focal_hybrid"
-    loss = sum(weighted_bce(logits, target, valid, focal=focal) for logits in maps)
+    loss = sum(weighted_bce(logits, target, valid, focal=focal, soft=soft) for logits in maps)
     return loss + tanimoto_weight * tanimoto(final.sigmoid(), target, valid)
 
 
@@ -190,8 +194,11 @@ AUGMENT_PRESETS = {
     "full": (FULL_ANGLES, FULL_SCALES),        # E1: HED/RCF/PiDiNet protocol
     "rot16": (FULL_ANGLES, (1.0,)),            # E1b-1: rotations only
     "rot16_up": (FULL_ANGLES, (1.0, 1.5)),     # E1b-2: rotations + up-scaling, never shrinking
+    "full_reflect": (FULL_ANGLES, FULL_SCALES),  # wave 1: "full", but the image is mirrored outside its border
 }
-AUGMENTATIONS = ("rot90",) + tuple(AUGMENT_PRESETS)
+REFLECT_PRESETS = ("full_reflect",)
+# "flip": a plain crop, only mirrored left-right (how PiDiNet uses VOC: original + flip).
+AUGMENTATIONS = ("rot90", "flip") + tuple(AUGMENT_PRESETS)
 
 
 def _window(array: np.ndarray, cy: int, cx: int, half: int) -> np.ndarray:
@@ -202,6 +209,16 @@ def _window(array: np.ndarray, cy: int, cx: int, half: int) -> np.ndarray:
     x0, x1 = max(0, cx - half), min(width, cx + half)
     out[y0 - (cy - half):y1 - (cy - half), x0 - (cx - half):x1 - (cx - half)] = array[y0:y1, x0:x1]
     return out
+
+
+def _window_reflect(array: np.ndarray, cy: int, cx: int, half: int) -> np.ndarray:
+    """Like :func:`_window`, but mirrored outside the image (edge pixel not repeated)."""
+    def index(centre: int, length: int) -> np.ndarray:
+        period = max(1, 2 * (length - 1))
+        position = np.arange(centre - half, centre + half) % period
+        return np.minimum(position, period - position) if length > 1 else np.zeros(2 * half, np.int64)
+
+    return array[np.ix_(index(cy, array.shape[0]), index(cx, array.shape[1]))]
 
 
 def _centre(length: int, span: float, rng: np.random.Generator) -> int:
@@ -215,7 +232,8 @@ def _centre(length: int, span: float, rng: np.random.Generator) -> int:
 def augment_crop(pair: EdgePair, size: int, rng: np.random.Generator,
                  angles: tuple[float, ...] = FULL_ANGLES,
                  scales: tuple[float, ...] = FULL_SCALES,
-                 teacher_out: list | None = None) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+                 teacher_out: list | None = None,
+                 reflect: bool = False) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     """One ``size``×``size`` sample rotated, rescaled and maybe flipped → (image, truth, valid).
 
     Only a window around a random centre is transformed, so the cost does not grow
@@ -230,6 +248,9 @@ def augment_crop(pair: EdgePair, size: int, rng: np.random.Generator,
       source image — is ignored, as in RCF.
 
     With angle 0, scale 1 and no flip the result equals a plain crop.
+
+    ``reflect``: pixels outside the source image show its mirror instead of black. They
+    stay ignored, so labels, valid pixels and the random draws are those of the black version.
     """
     angle = float(angles[int(rng.integers(len(angles)))])
     scale = float(scales[int(rng.integers(len(scales)))])
@@ -240,7 +261,7 @@ def augment_crop(pair: EdgePair, size: int, rng: np.random.Generator,
     half = int(math.ceil(size * math.sqrt(2.0) / (2.0 * scale))) + 2
     truth = pair.truth.astype(np.float32)
     layers = {
-        "image": _window(pair.image_bgr, cy, cx, half),
+        "image": (_window_reflect if reflect else _window)(pair.image_bgr, cy, cx, half),
         "truth": _window(truth, cy, cx, half),
         "soft": _window(pair.soft.astype(np.float32) if pair.soft is not None else truth, cy, cx, half),
         "inside": _window(np.ones((height, width), np.float32), cy, cx, half),
@@ -313,7 +334,8 @@ def sample_batch(pairs: list[EdgePair], size: int, batch: int, rng: np.random.Ge
         if augment in AUGMENT_PRESETS:
             angles, scales = AUGMENT_PRESETS[augment]
             extra: list = []
-            image, truth, valid = augment_crop(pair, size, rng, angles, scales, teacher_out=extra)
+            image, truth, valid = augment_crop(pair, size, rng, angles, scales, teacher_out=extra,
+                                               reflect=augment in REFLECT_PRESETS)
             teacher = extra[0] if extra else None
         else:
             height, width = pair.truth.shape
@@ -324,7 +346,7 @@ def sample_batch(pairs: list[EdgePair], size: int, batch: int, rng: np.random.Ge
             valid = pair.valid[y0:y0 + size, x0:x0 + size] if pair.valid is not None else np.ones_like(truth)
             if pair.teacher is not None:
                 teacher = pair.teacher[y0:y0 + size, x0:x0 + size].astype(np.float32)
-            turns = int(rng.integers(4))
+            turns = 0 if augment == "flip" else int(rng.integers(4))
             image, truth, valid = np.rot90(image, turns), np.rot90(truth, turns), np.rot90(valid, turns)
             teacher = np.rot90(teacher, turns) if teacher is not None else None
             if rng.random() < 0.5:
@@ -413,7 +435,8 @@ def train(model: torch.nn.Module, pairs: list[EdgePair] | list[tuple[list[EdgePa
           ema: torch.nn.Module | None = None, ema_decay: float = 0.999,
           tanimoto_weight: float = 0.3, optimizer_name: str = "adamw_cosine",
           loss_name: str = "bce", self_distill: float = 0.0, random_annotator: bool = False,
-          teacher_weight: float = 0.0, label_lift: bool = False) -> list[dict]:
+          teacher_weight: float = 0.0, label_lift: bool = False, self_distill_mode: str = "add",
+          source_augments: list[str] | None = None, mix_per_sample: bool = False) -> list[dict]:
     """AdamW + warm-up/cosine; deep supervision; aborts on a non-finite loss.
 
     ``pairs`` is one list of pairs, or ``[(pairs, probability), ...]``: each batch then
@@ -449,6 +472,11 @@ def train(model: torch.nn.Module, pairs: list[EdgePair] | list[tuple[list[EdgePa
     E5: ``teacher_weight`` adds teacher_weight·BCE(final, teacher map) with the class
     weights of the label, over valid pixels that have a teacher map. E6:
     ``label_lift`` uses TEED's lifted BIPED labels (see :func:`lifted`).
+
+    Wave 1: ``self_distill_mode="replace"`` follows PEdger: the BCE target of every
+    supervised map becomes (1 − w(t))·label + w(t)·EMA probability instead of adding a term
+    on the final map. ``source_augments`` gives each source its own augmentation.
+    ``mix_per_sample`` draws the source of every image, not of every batch.
     """
     sources = pairs if pairs and isinstance(pairs[0], tuple) else [(pairs, 1.0)]
     probabilities = np.asarray([p for _, p in sources], np.float64)
@@ -467,6 +495,14 @@ def train(model: torch.nn.Module, pairs: list[EdgePair] | list[tuple[list[EdgePa
         config.update({"loss": loss_name, "self_distill": self_distill, "random_annotator": random_annotator})
     if teacher_weight or label_lift:
         config.update({"teacher_weight": teacher_weight, "label_lift": label_lift})
+    if self_distill_mode != "add" or source_augments is not None or mix_per_sample:
+        config.update({"self_distill_mode": self_distill_mode, "source_augments": source_augments,
+                       "mix_per_sample": mix_per_sample})
+    if self_distill_mode not in ("add", "replace"):
+        raise ValueError(f"unknown self-distillation mode {self_distill_mode!r}")
+    augments = [augment] * len(sources) if source_augments is None else list(source_augments)
+    if len(augments) != len(sources) or any(a not in AUGMENTATIONS for a in augments):
+        raise ValueError("source_augments needs one known augmentation per source")
     if self_distill and ema is None:
         raise ValueError("self_distill needs an EMA model")
     if optimizer_name not in OPTIMIZERS:
@@ -509,8 +545,13 @@ def train(model: torch.nn.Module, pairs: list[EdgePair] | list[tuple[list[EdgePa
 
     def draw() -> tuple[dict, tuple[torch.Tensor, ...]]:
         before = rng.bit_generator.state  # a dict snapshot: the RNG state this batch starts from
-        source = sources[int(rng.choice(len(sources), p=probabilities))][0]
-        return before, sample_batch(source, crop, batch, rng, augment, random_annotator, label_lift)
+        if mix_per_sample:
+            picks = rng.choice(len(sources), size=batch, p=probabilities)
+            samples = [sample_batch(sources[k][0], crop, 1, rng, augments[k], random_annotator, label_lift)
+                       for k in picks]
+            return before, tuple(torch.cat(parts) for parts in zip(*samples))
+        k = int(rng.choice(len(sources), p=probabilities))
+        return before, sample_batch(sources[k][0], crop, batch, rng, augments[k], random_annotator, label_lift)
 
     def state(step: int, rng_state: dict) -> dict:
         return {"version": TRAIN_STATE_VERSION, "step": step, "config": config,
@@ -538,13 +579,17 @@ def train(model: torch.nn.Module, pairs: list[EdgePair] | list[tuple[list[EdgePa
                 targets, teacher = targets[:, :1], targets[:, 1:]
             with torch.autocast(device_type=device_type, dtype=torch.float16, enabled=amp):
                 final, aux = model.forward_logits(images)
-            # The loss always runs in fp32 (logits are cast up), as BCE needs.
-            loss = pidi_loss(final.float(), tuple(a.float() for a in aux), targets, valid, tanimoto_weight,
-                             loss_name)
+            soft = None
             if self_distill:
                 with torch.no_grad(), torch.autocast(device_type=device_type, dtype=torch.float16, enabled=amp):
                     ema_probability = ema.forward_logits(images)[0].float().sigmoid()
                 weight = self_distill * step / max(1, steps - 1)
+                if self_distill_mode == "replace":
+                    soft = (1.0 - weight) * targets + weight * ema_probability
+            # The loss always runs in fp32 (logits are cast up), as BCE needs.
+            loss = pidi_loss(final.float(), tuple(a.float() for a in aux), targets, valid, tanimoto_weight,
+                             loss_name, soft)
+            if self_distill and self_distill_mode == "add":
                 loss = loss + weight * weighted_bce(final.float(), targets, valid, soft=ema_probability)
             if teacher_weight and teacher is not None:
                 has_teacher = valid & (teacher >= 0)

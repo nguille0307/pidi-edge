@@ -1,0 +1,52 @@
+{
+ "small_biped_int8_minmax": {
+  "kb": 360,
+  "fp32_kb": 772,
+  "calib_images": 48
+ },
+ "small_biped_int8_convonly_headsfp": {
+  "kb": 351,
+  "fp32_kb": 772,
+  "calib_images": 48
+ },
+ "small_biped_int8_pct_convonly_headsfp": {
+  "kb": 351,
+  "fp32_kb": 772,
+  "calib_images": 48
+ },
+ "nano_diag_int8_minmax": {
+  "kb": 262,
+  "fp32_kb": 386,
+  "calib_images": 48
+ },
+ "nano_diag_int8_convonly_headsfp": {
+  "kb": 255,
+  "fp32_kb": 386,
+  "calib_images": 48
+ },
+ "nano_diag_int8_pct_convonly_headsfp": {
+  "kb": 255,
+  "fp32_kb": 386,
+  "calib_images": 48
+ },
+ "lat_nano_int8_minmax": {
+  "kb": 256,
+  "fp32_kb": 377,
+  "calib_images": 48
+ },
+ "lat_nano_int8_convonly_headsfp": {
+  "kb": 246,
+  "fp32_kb": 377,
+  "calib_images": 48
+ },
+ "lat_small_int8_minmax": {
+  "kb": 360,
+  "fp32_kb": 772,
+  "calib_images": 48
+ },
+ "lat_small_int8_convonly_headsfp": {
+  "kb": 351,
+  "fp32_kb": 772,
+  "calib_images": 48
+ }
+}

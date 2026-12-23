@@ -18,6 +18,7 @@ import copy
 import dataclasses
 import hashlib
 import json
+import os
 import platform
 import subprocess
 import sys
@@ -135,6 +136,15 @@ def training_sources(spec: dict, biped: list, bsds: list, voc=None):
     return mixture[0][0] if len(mixture) == 1 else mixture
 
 
+def source_augments(spec: dict) -> list[str] | None:
+    """Augmentation of each source of :func:`training_sources`, when VOC has its own (``voc_augment``)."""
+    if not spec.get("voc_augment"):
+        return None
+    base, voc_mix = spec.get("augment", "rot90"), spec.get("voc_mix", 0.0)
+    shares = ((1.0 - spec["bsds_mix"] - voc_mix, base), (spec["bsds_mix"], base), (voc_mix, spec["voc_augment"]))
+    return [augment for share, augment in shares if share > 1e-9]
+
+
 def run_one(spec: dict, biped: list, bsds: list, out: Path, device: str, voc=None) -> dict:
     """Train one plan entry; checkpoints at every ``checkpoint_every`` steps (and the last).
 
@@ -180,13 +190,16 @@ def run_one(spec: dict, biped: list, bsds: list, out: Path, device: str, voc=Non
                   f"{row['seconds']:.0f}s", flush=True)
 
     def on_checkpoint(step: int) -> None:
-        weights = ema if ema is not None else model
+        averaged = ema is not None and spec.get("checkpoint_weights", "ema") == "ema"
+        weights = ema if averaged else model
         state = {"model": {k: v.detach().cpu() for k, v in weights.state_dict().items()},
-                 "weights": "ema" if ema is not None else "raw",
+                 "weights": "ema" if averaged else "raw",
                  "variant": spec["variant"], "overrides": spec["overrides"], "step": step,
                  "input": pt.INPUT_CONTRACT, "plan_entry": spec}
-        if ema is not None:
+        if averaged:
             state["raw_model"] = {k: v.detach().cpu() for k, v in model.state_dict().items()}
+        elif ema is not None:
+            state["ema_model"] = {k: v.detach().cpu() for k, v in ema.state_dict().items()}
         _atomic_save(state, out / f"state_{step:06d}.pt")
 
     def on_resume_state(state: dict) -> None:
@@ -196,7 +209,8 @@ def run_one(spec: dict, biped: list, bsds: list, out: Path, device: str, voc=Non
     every = spec.get("checkpoint_every", 0)
     resume_every = spec.get("resume_every", 0)
     history = pt.train(model, sources, steps=spec["steps"], crop=spec["crop"], batch=spec["batch"],
-                       lr=spec["lr"], seed=spec["seed"], on_step=on_step,
+                       lr=spec["lr"], weight_decay=spec.get("weight_decay", 1e-4), seed=spec["seed"],
+                       on_step=on_step,
                        checkpoint_every=every, on_checkpoint=on_checkpoint if every else None,
                        device=device, amp=spec["amp"], augment=spec.get("augment", "rot90"),
                        resume=resume, resume_every=resume_every,
@@ -207,7 +221,9 @@ def run_one(spec: dict, biped: list, bsds: list, out: Path, device: str, voc=Non
                        optimizer_name=spec.get("optimizer", "adamw_cosine"),
                        loss_name=spec.get("loss", "bce"), self_distill=spec.get("self_distill", 0.0),
                        random_annotator=spec.get("random_annotator", False),
-                       teacher_weight=spec.get("teacher_weight", 0.0), label_lift=spec.get("label_lift", False))
+                       teacher_weight=spec.get("teacher_weight", 0.0), label_lift=spec.get("label_lift", False),
+                       self_distill_mode=spec.get("self_distill_mode", "add"),
+                       source_augments=source_augments(spec), mix_per_sample=spec.get("mix_per_sample", False))
     log.close()
     if len(history) < 2:  # killed after the last step was saved but before result.json
         history = [json.loads(line) for line in (out / "log.jsonl").read_text(encoding="utf-8").splitlines()[-60:]]
@@ -227,22 +243,105 @@ def run_one(spec: dict, biped: list, bsds: list, out: Path, device: str, voc=Non
     return result
 
 
+def _write_sums(out: Path) -> None:
+    sums = {p.relative_to(out).as_posix(): _sha(p) for p in sorted(out.rglob("*"))
+            if p.is_file() and p.name != "SHA256SUMS.json"}
+    (out / "SHA256SUMS.json").write_text(json.dumps(sums, indent=2))
+
+
+def find_voc_pack(input_root: Path) -> Path:
+    from .pidi_voc import PACK_NAME
+    hits = sorted(input_root.rglob(PACK_NAME))
+    if len(hits) != 1:
+        raise RuntimeError(f"expected one {PACK_NAME} under {input_root}, found {len(hits)}")
+    return hits[0]
+
+
+LANE_CODE = ("import json, sys; job = json.loads(sys.argv[1]); sys.path.insert(0, job['path']); "
+             "from pathlib import Path; from pidiedge import pidi_kaggle as pk; "
+             "pk.main(Path(job['code']), Path(job['input']), Path(job['work']), job['plan'], job['sha'], "
+             "job['device'], job['step_scale'], Path(job['voc']) if job['voc'] else None, lane=job['lane'])")
+
+
+def run_lanes(code: Path, input_root: Path, work: Path, plan_name: str, code_sha: str, device: str = "cuda",
+              step_scale: float = 1.0, voc_pack: Path | None = None) -> dict:
+    """Run ``plan["lanes"]`` as separate processes, one per GPU at a time, then join the results.
+
+    On Kaggle's two-T4 machine the lanes train side by side and the session costs its
+    wall time once. With one GPU (or on the CPU) they run one after the other. Every
+    process sees a single GPU, so a run is the same as in a one-GPU session.
+    """
+    plan = json.loads((code / "plans" / f"{plan_name}.json").read_text(encoding="utf-8"))
+    names = [spec["name"] for spec in plan["runs"]]
+    if sorted(n for lane in plan["lanes"] for n in lane) != sorted(names):
+        raise RuntimeError("the lanes must hold every run exactly once")
+    if device == "cuda" and not torch.cuda.is_available():
+        raise RuntimeError("this kernel needs the GPU")
+    gpus = torch.cuda.device_count() if device == "cuda" else 1
+    out = work / plan_name
+    out.mkdir(parents=True, exist_ok=True)
+    started, waiting, running, exits = time.time(), list(range(len(plan["lanes"]))), {}, {}
+    while waiting or running:
+        for gpu in range(gpus):
+            if waiting and gpu not in running:
+                lane = waiting.pop(0)
+                job = {"path": str(code), "code": str(code), "input": str(input_root), "work": str(work),
+                       "plan": plan_name, "sha": code_sha, "device": device, "step_scale": step_scale,
+                       "voc": str(voc_pack) if voc_pack else None, "lane": lane}
+                env = dict(os.environ, PYTHONUNBUFFERED="1")
+                if device == "cuda":
+                    env["CUDA_VISIBLE_DEVICES"] = str(gpu)
+                print(f"lane {lane} on {device}:{gpu}: {plan['lanes'][lane]}", flush=True)
+                running[gpu] = (lane, subprocess.Popen([sys.executable, "-c", LANE_CODE, json.dumps(job)], env=env))
+        for gpu, (lane, process) in list(running.items()):
+            if process.poll() is not None:
+                exits[lane] = process.returncode
+                del running[gpu]
+        time.sleep(1.0)
+    parts, rows = [], {}
+    for lane in range(len(plan["lanes"])):
+        path = out / f"summary_lane{lane}.json"
+        if path.exists():
+            parts.append(json.loads(path.read_text()))
+            rows.update({row["name"]: row for row in parts[-1]["runs"]})
+    missing = {"error": f"its lane stopped before finishing it (exit codes {exits})"}
+    summary = {k: v for k, v in (parts[0] if parts else {"plan": plan_name, "step_scale": step_scale}).items()
+               if k != "runs"}
+    for part in parts:  # only the lanes with a VOC run describe the pack
+        summary["train_pairs"] = summary["train_pairs"] | part["train_pairs"]
+        if "voc_pack" in part:
+            summary["voc_pack"] = part["voc_pack"]
+    summary |= {"gpus": gpus, "lanes": plan["lanes"], "lane_exit_codes": exits,
+                "total_hours": round((time.time() - started) / 3600, 3),
+                "runs": [rows.get(name, {"name": name} | missing) for name in names]}
+    (out / "summary.json").write_text(json.dumps(summary, indent=2))
+    _write_sums(out)
+    for row in summary["runs"]:
+        print(json.dumps(row), flush=True)
+    return summary
+
+
 def main(code: Path, input_root: Path, work: Path, plan_name: str, code_sha: str, device: str = "cuda",
-         step_scale: float = 1.0, voc_pack: Path | None = None, teacher_pack: Path | None = None) -> dict:
+         step_scale: float = 1.0, voc_pack: Path | None = None, teacher_pack: Path | None = None,
+         lane: int | None = None) -> dict:
     """Run every entry of ``plans/<plan_name>.json``; one failure does not stop the rest.
 
     ``step_scale`` only exists for the local dry run (it shrinks every run); the kernel
-    always uses 1.0 and records it.
+    always uses 1.0 and records it. ``lane`` runs only the entries of ``plan["lanes"][lane]``
+    and leaves the shared summary and hashes to :func:`run_lanes`.
     """
     plan = json.loads((code / "plans" / f"{plan_name}.json").read_text(encoding="utf-8"))
     if plan["version"] != PLAN_VERSION:
         raise RuntimeError(f"unknown plan version {plan['version']}")
+    if lane is not None:
+        plan["runs"] = [spec for spec in plan["runs"] if spec["name"] in plan["lanes"][lane]]
+    summary_name = "summary.json" if lane is None else f"summary_lane{lane}.json"
     if device == "cuda" and not torch.cuda.is_available():
         raise RuntimeError("this kernel needs the GPU")
     torch.backends.cudnn.benchmark = True
     out = work / plan_name
     out.mkdir(parents=True, exist_ok=True)
-    (out / "environment.json").write_text(json.dumps(environment(device, code_sha), indent=2))
+    (out / ("environment.json" if not lane else f"environment_lane{lane}.json")).write_text(json.dumps(environment(device, code_sha), indent=2))
     started = time.time()
     splits = tuple(plan.get("train_splits", ["train"]))
     biped, bsds = load_training_data(code, input_root,
@@ -260,6 +359,9 @@ def main(code: Path, input_root: Path, work: Path, plan_name: str, code_sha: str
         from . import pidi_voc
         voc, voc_summary = pidi_voc.load_voc_pairs(_jsonl(code / "splits" / "voc_context" / "train.jsonl"),
                                                    Path(voc_pack))
+        expected = plan.get("voc_tar_sha256")  # the VOC images the control run used
+        if expected and voc_summary["voc_tar_sha256"] != expected and step_scale == 1.0:
+            raise RuntimeError("the VOC pack was built from a different VOC 2010 archive than the control's")
     train_pairs = {"biped2": len(biped), "bsds500": len(bsds)} | ({"voc_context": len(voc)} if voc else {})
     summary = {"plan": plan_name, "plan_sha256": _sha(code / "plans" / f"{plan_name}.json"),
                "code_manifest_sha256": code_sha, "step_scale": step_scale, "train_splits": list(splits),
@@ -292,11 +394,12 @@ def main(code: Path, input_root: Path, work: Path, plan_name: str, code_sha: str
             summary["runs"].append({"name": spec["name"], "error": repr(exc),
                                     "traceback": traceback.format_exc()[-4000:]})
             print(f"{spec['name']} FAILED: {exc!r}", flush=True)
-        (out / "summary.json").write_text(json.dumps(summary, indent=2))
+        (out / summary_name).write_text(json.dumps(summary, indent=2))
     summary["total_hours"] = round((time.time() - started) / 3600, 3)
-    (out / "summary.json").write_text(json.dumps(summary, indent=2))
-    sums = {p.relative_to(out).as_posix(): _sha(p) for p in sorted(out.rglob("*")) if p.is_file()}
-    (out / "SHA256SUMS.json").write_text(json.dumps(sums, indent=2))
+    (out / summary_name).write_text(json.dumps(summary, indent=2))
+    if lane is not None:
+        return summary
+    _write_sums(out)
     print(json.dumps({k: v for k, v in summary.items() if k != "runs"}, indent=2))
     for row in summary["runs"]:
         print(json.dumps(row))

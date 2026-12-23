@@ -1,0 +1,302 @@
+{
+ "cpu": "AMD Ryzen AI 5 340 (6 cores)",
+ "torch": "2.10.0+cpu",
+ "ort": "1.29.0",
+ "rounds": 12,
+ "parity": {
+  "pidi-nano/random": {
+   "max_abs": 7.271766662597656e-06,
+   "mean_abs": 5.396240680966002e-07,
+   "uint8_pixels_differing": 0.00014105902777777776
+  },
+  "pidi-nano/val_image": {
+   "max_abs": 4.738569259643555e-06,
+   "mean_abs": 9.991047278390397e-08,
+   "uint8_pixels_differing": 2.170138888888889e-05
+  },
+  "pidi-small/random": {
+   "max_abs": 2.0325183868408203e-05,
+   "mean_abs": 4.1582291032682406e-07,
+   "uint8_pixels_differing": 9.223090277777778e-05
+  },
+  "pidi-small/val_image": {
+   "max_abs": 8.44523310661316e-06,
+   "mean_abs": 1.0685809570532001e-07,
+   "uint8_pixels_differing": 3.146701388888889e-05
+  },
+  "teed/random": {
+   "max_abs": 2.1457672119140625e-06,
+   "mean_abs": 1.4519332580675837e-07,
+   "uint8_pixels_differing": 3.472222222222222e-05
+  },
+  "teed/val_image": {
+   "max_abs": 8.940696716308594e-06,
+   "mean_abs": 5.24835854776029e-08,
+   "uint8_pixels_differing": 6.510416666666667e-06
+  }
+ },
+ "ms": {
+  "6": {
+   "pidi-nano/torch": {
+    "median": 731.7,
+    "q1": 726.8,
+    "q3": 735.0,
+    "min": 721.5
+   },
+   "pidi-nano/ort": {
+    "median": 320.7,
+    "q1": 319.0,
+    "q3": 322.7,
+    "min": 315.2
+   },
+   "pidi-small/torch": {
+    "median": 982.0,
+    "q1": 977.6,
+    "q3": 982.9,
+    "min": 962.2
+   },
+   "pidi-small/ort": {
+    "median": 576.3,
+    "q1": 569.2,
+    "q3": 584.9,
+    "min": 560.5
+   },
+   "teed/torch": {
+    "median": 383.9,
+    "q1": 382.3,
+    "q3": 385.5,
+    "min": 380.1
+   },
+   "teed/ort": {
+    "median": 552.3,
+    "q1": 543.1,
+    "q3": 558.1,
+    "min": 517.5
+   },
+   "pidi-nano/ort_int8_minmax": {
+    "median": 471.7,
+    "q1": 468.2,
+    "q3": 474.7,
+    "min": 458.2
+   },
+   "pidi-nano/ort_int8_convonly_headsfp": {
+    "median": 507.0,
+    "q1": 503.2,
+    "q3": 519.2,
+    "min": 488.5
+   },
+   "pidi-nano@x0.75/ort": {
+    "median": 221.1,
+    "q1": 217.4,
+    "q3": 224.0,
+    "min": 215.4
+   },
+   "pidi-nano@x0.75/torch": {
+    "median": 426.4,
+    "q1": 422.4,
+    "q3": 429.7,
+    "min": 419.4
+   },
+   "pidi-nano@x0.5/ort": {
+    "median": 96.6,
+    "q1": 95.9,
+    "q3": 98.5,
+    "min": 95.0
+   },
+   "pidi-nano@x0.5/torch": {
+    "median": 186.4,
+    "q1": 185.3,
+    "q3": 188.1,
+    "min": 180.8
+   },
+   "pidi-small/ort_int8_minmax": {
+    "median": 619.7,
+    "q1": 613.8,
+    "q3": 625.5,
+    "min": 604.9
+   },
+   "pidi-small/ort_int8_convonly_headsfp": {
+    "median": 686.5,
+    "q1": 683.2,
+    "q3": 692.0,
+    "min": 678.2
+   },
+   "pidi-small@x0.75/ort": {
+    "median": 365.1,
+    "q1": 355.9,
+    "q3": 367.0,
+    "min": 350.3
+   },
+   "pidi-small@x0.75/torch": {
+    "median": 584.5,
+    "q1": 581.1,
+    "q3": 586.5,
+    "min": 578.3
+   },
+   "pidi-small@x0.5/ort": {
+    "median": 156.4,
+    "q1": 155.7,
+    "q3": 157.1,
+    "min": 154.1
+   },
+   "pidi-small@x0.5/torch": {
+    "median": 250.8,
+    "q1": 249.2,
+    "q3": 252.1,
+    "min": 248.1
+   }
+  },
+  "1": {
+   "pidi-nano/torch": {
+    "median": 1535.0,
+    "q1": 1345.2,
+    "q3": 1636.2,
+    "min": 1111.8
+   },
+   "pidi-nano/ort": {
+    "median": 803.5,
+    "q1": 792.5,
+    "q3": 806.4,
+    "min": 633.6
+   },
+   "pidi-small/torch": {
+    "median": 2277.4,
+    "q1": 2114.6,
+    "q3": 2466.8,
+    "min": 1725.3
+   },
+   "pidi-small/ort": {
+    "median": 1570.5,
+    "q1": 1559.1,
+    "q3": 1577.4,
+    "min": 1260.8
+   },
+   "teed/torch": {
+    "median": 1079.3,
+    "q1": 1072.0,
+    "q3": 1087.3,
+    "min": 958.8
+   },
+   "teed/ort": {
+    "median": 904.0,
+    "q1": 895.4,
+    "q3": 928.9,
+    "min": 745.2
+   },
+   "pidi-nano/ort_int8_minmax": {
+    "median": 1730.4,
+    "q1": 1720.3,
+    "q3": 1771.2,
+    "min": 1427.4
+   },
+   "pidi-nano/ort_int8_convonly_headsfp": {
+    "median": 1805.7,
+    "q1": 1775.2,
+    "q3": 1811.2,
+    "min": 1199.3
+   },
+   "pidi-nano@x0.75/ort": {
+    "median": 485.6,
+    "q1": 482.0,
+    "q3": 490.8,
+    "min": 325.2
+   },
+   "pidi-nano@x0.75/torch": {
+    "median": 872.8,
+    "q1": 836.0,
+    "q3": 937.7,
+    "min": 807.3
+   },
+   "pidi-nano@x0.5/ort": {
+    "median": 217.2,
+    "q1": 213.4,
+    "q3": 231.0,
+    "min": 210.3
+   },
+   "pidi-nano@x0.5/torch": {
+    "median": 378.3,
+    "q1": 372.7,
+    "q3": 396.5,
+    "min": 360.3
+   },
+   "pidi-small/ort_int8_minmax": {
+    "median": 2244.0,
+    "q1": 2202.3,
+    "q3": 2317.0,
+    "min": 2196.6
+   },
+   "pidi-small/ort_int8_convonly_headsfp": {
+    "median": 2358.0,
+    "q1": 2338.3,
+    "q3": 2380.4,
+    "min": 2308.3
+   },
+   "pidi-small@x0.75/ort": {
+    "median": 896.4,
+    "q1": 890.5,
+    "q3": 901.0,
+    "min": 886.7
+   },
+   "pidi-small@x0.75/torch": {
+    "median": 1414.7,
+    "q1": 1285.8,
+    "q3": 1482.9,
+    "min": 1243.3
+   },
+   "pidi-small@x0.5/ort": {
+    "median": 403.1,
+    "q1": 392.5,
+    "q3": 415.8,
+    "min": 389.9
+   },
+   "pidi-small@x0.5/torch": {
+    "median": 693.2,
+    "q1": 631.6,
+    "q3": 732.1,
+    "min": 606.7
+   }
+  }
+ },
+ "other_cores_per_round": {
+  "6": [
+   0.79,
+   0.73,
+   0.71,
+   0.91,
+   1.12,
+   0.62,
+   0.66,
+   0.69,
+   0.93,
+   0.72,
+   0.69,
+   0.68
+  ],
+  "1": [
+   1.09,
+   1.12,
+   1.68,
+   1.21,
+   1.25,
+   0.42,
+   0.39,
+   0.42,
+   0.37,
+   0.56,
+   0.87,
+   1.49
+  ]
+ },
+ "before_block": {
+  "6": {
+   "other_cores": 0.77,
+   "free_ram_gb": 6.42,
+   "quiet": true
+  },
+  "1": {
+   "other_cores": 0.69,
+   "free_ram_gb": 6.45,
+   "quiet": true
+  }
+ }
+}

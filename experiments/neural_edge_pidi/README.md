@@ -893,3 +893,40 @@ Según lo fijado: "PiDi-Edge Nano supera a TEED en BIPEDv2". El coste **no es ig
 3. **BIPED:** nuestra receta por dataset (solo BIPEDv2, `rot90`, 40k) supera a TEED con holgura en los tres tamaños. Usa los mismos datos que TEED pero una red más grande y más lenta, así que la ganancia es de arquitectura y receta juntas; no se separaron (no entrenamos TEED con nuestra receta). Tampoco se ablacionó qué parte de la receta aporta.
 4. **Generalización:** la fila BSDS generaliza a UDED mejor que PiDiNet (+0,02–0,03), y la fila BIPED queda cerca de TEED (−0,01–0,02), que fue diseñado con UDED como referencia.
 5. **Límite declarado:** los números de BIPEDv2 de otros papers no se comparan directamente (versiones de etiquetas y protocolos distintos); solo TEED se midió en este arnés.
+
+## Ola 1 · mejoras para la v2 (prerregistro, 2026-12-21)
+
+Fijado **antes** de entrenar. Los tests oficiales están gastados y no se tocan: todo se decide en validación. Informe de partida: "Mejoras para PiDi Edge v2".
+
+Todas las corridas son Small, solo train, 40.000 pasos y semilla 0. Cada una copia el plan de su control y cambia una cosa (`tests/test_pidi_wave1.py` lo comprueba clave a clave).
+
+| Corrida | Control (ODS de su fila) | Único cambio | Regla |
+|---|---|---|---|
+| `w1_port_wd0` | `audit_pidinet_recipe_40k` (BSDS val 0,7102) | `weight_decay` 1e-4 → 0 | Comprobación: ≥ 0,745 en BSDS val indica que el fallo explicaba la caída |
+| `w1_voc_official` | `r_bsds_voc21_40k` (0,7599) | VOC como en PiDiNet: original + volteo, 41,2 % y mezcla imagen a imagen | M |
+| `w1_reflect` | `r_bsds_voc21_40k` (0,7599) | Fuera de la foto se ve su reflejo, no negro | M |
+| `w1_selfdistill` | `r_bsds_voc21_40k` (0,7599) | Etiqueta = (1−w)·real + w·profesor en todas las salidas; w de 0 a 0,8 | M |
+| `w1_slim` | `r_biped_40k` (BIPEDv2 val 0,8756; UDED-dev 0,8143) | Anchos 32-64-96-96, 8 canales laterales y CDCM de la etapa 1 a media resolución | N |
+
+**Reglas** (bootstrap pareado, 1.000 remuestreos, `state_040000`):
+- **M** (`compare-train --rule row`): Δ ≥ +0,003 en BSDS val y todo el IC 95 % por encima de 0. Como en R1, los otros sets son informativos.
+- **N** (`compare-train --rule noninferior`): el límite inferior del IC en BIPEDv2 val queda por encima de −0,003 y UDED-dev no cae más de 0,003. Además, con los pesos entrenados, debe ser más rápido que Small en ONNX Runtime con 1 y con 6 hilos (mediana, 1280×720).
+- Con una semilla **no se adopta nada**. Lo que pase va a la ola 4: semillas 1 y 2 de la corrida y de su control.
+- Tres corridas se juzgan sobre las mismas 100 imágenes de BSDS val, que ya han decidido más de diez variantes. Se publican las cinco, pasen o no.
+
+**Detalles fijados ahora:**
+- **`w1_voc_official` cambia tres cosas de VOC a la vez**, a propósito. Si pasa, se separan después. Las etiquetas siguen siendo las nuestras.
+- **`w1_reflect` usa reflejo y no recorte interior.** A escala 0,5 una foto de BSDS mide 240×160, así que no cabe un recorte de 320 sin relleno. Las etiquetas, los píxeles ignorados y los sorteos son idénticos a los del control; solo cambia lo que ve la red fuera de la foto. No corrige que a esa escala solo cuente el 32 % de los píxeles.
+- **`w1_selfdistill`:** el profesor es la media móvil (0,9995) del alumno. Se puntúan los pesos del alumno, como en el control; los de la media se guardan y son informativos. Los pesos de clase y Tanimoto siguen con la etiqueta real. No incluye el aumento de imagen que el código de PEdger añade sin mencionarlo en el artículo.
+- **`w1_slim`:** 132.585 parámetros y 14,41 GMAC, frente a 189.043 y 20,24. Es un paquete de tres cambios; el resultado no dirá cuál pesa más.
+- **`w1_port_wd0`** conserva las demás diferencias con PiDiNet (recortes, lote, entrada en [0, 1], betas de Adam). No es una réplica exacta.
+
+**Desviación declarada.** Al cerrar E4–E8 escribimos que esas ideas no se reajustarían. `w1_selfdistill` se aparta de ese compromiso. Motivo: E4 no reproducía el método, porque sumaba la señal del profesor a una sola salida en vez de reemplazar la etiqueta en todas, y duraba 10.000 pasos. Es el último intento: si no pasa, la idea se cierra.
+
+**Diferencia de plataforma.** Los controles se entrenaron en Colab (T4) y la ola 1 corre en Kaggle (T4). Las versiones de software de cada corrida quedan en `environment*.json`. Los controles no se repiten; la ola 4 sí los entrena en la misma plataforma que el finalista.
+
+**Orden de lanzamiento en Kaggle.** Cada paso se niega a seguir si falta el anterior:
+1. `upload-code`: sube este código exacto al dataset privado.
+2. `launch voc-pack`: en CPU y sin gastar cuota de GPU, descarga VOC 2010 y PASCAL-Context, comprueba que son los mismos archivos que usó el control y empaqueta los bordes. Las fotos no pasan por este PC.
+3. `launch train-w1`: entrena en dos T4 a la vez, un proceso por GPU. Si solo hay una, van en fila.
+4. `fetch-train w1`, `score-train w1 --last-only` y `compare-train`.

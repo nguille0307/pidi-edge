@@ -5,6 +5,8 @@
  "0.793": "PiDiNet paper, Table 5: PiDiNet-Small-L BSDS ODS",
  "0.789": "PiDiNet paper, Table 5: PiDiNet-Tiny BSDS ODS",
  "0.787": "PiDiNet paper, Table 5: PiDiNet-Tiny-L BSDS ODS",
+ "0.776": "PiDiNet paper, Table 2: PiDiNet trained on BSDS train + VOC, BSDS val ODS",
+ "0.019": "PiDiNet paper, Table 2 minus Table 3: 0.776 - 0.757, gain from VOC on BSDS val",
  "0.757": "PiDiNet paper, Table 3: PiDiNet trained on BSDS train only, BSDS val ODS",
  "0.752": "PiDiNet paper, Table 3: PiDiNet-Small trained on BSDS train only, BSDS val ODS",
  "0.747": "PiDiNet paper, Table 3: PiDiNet-Tiny trained on BSDS train only, BSDS val ODS",

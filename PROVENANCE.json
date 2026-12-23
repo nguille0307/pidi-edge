@@ -32,11 +32,35 @@
    "redacted": false,
    "substitutions": []
   },
+  "experiments/neural_edge_pidi/CONCLUSIONS.md": {
+   "lab_path": "experiments/neural_edge_pidi/CONCLUSIONS.md",
+   "lab_sha256": "6caa69b25c7992861980a579a231c996bef972584c7d248dad6dfa767fab6c2c",
+   "lab_tracked": true,
+   "public_sha256": "6caa69b25c7992861980a579a231c996bef972584c7d248dad6dfa767fab6c2c",
+   "redacted": false,
+   "substitutions": []
+  },
+  "experiments/neural_edge_pidi/INFORME.md": {
+   "lab_path": "experiments/neural_edge_pidi/INFORME.md",
+   "lab_sha256": "c93d37e2f88ebd7a2241ca8b3a270c190624eefe7b4fe866fe2c3f004ee4338d",
+   "lab_tracked": true,
+   "public_sha256": "c93d37e2f88ebd7a2241ca8b3a270c190624eefe7b4fe866fe2c3f004ee4338d",
+   "redacted": false,
+   "substitutions": []
+  },
+  "experiments/neural_edge_pidi/MEJORAS_V2.md": {
+   "lab_path": "experiments/neural_edge_pidi/MEJORAS_V2.md",
+   "lab_sha256": "2627fd8dfe25c4939140a87a6bde05ed8db573de00485f781fb5b18972a56902",
+   "lab_tracked": true,
+   "public_sha256": "2627fd8dfe25c4939140a87a6bde05ed8db573de00485f781fb5b18972a56902",
+   "redacted": false,
+   "substitutions": []
+  },
   "experiments/neural_edge_pidi/README.md": {
    "lab_path": "experiments/neural_edge_pidi/README.md",
-   "lab_sha256": "a471dcee6aee8ef846e2248e94138c9e5df197033ef7f1b3e3190ceeda596447",
+   "lab_sha256": "b08734c1ddddcbdfdfe0a95491979320a0b47ae898914bfa40151152a80a2095",
    "lab_tracked": true,
-   "public_sha256": "13195e3deac89fe73ab158c2c75ade41217d8f577da283dab189bfea8ee75d95",
+   "public_sha256": "358034277fe319f5dae04194c2cbb20fea720bff94df4e391af16c455752c9e1",
    "redacted": false,
    "substitutions": [
     [
@@ -47,9 +71,89 @@
   },
   "experiments/neural_edge_pidi/external_numbers.json": {
    "lab_path": "experiments/neural_edge_pidi/external_numbers.json",
-   "lab_sha256": "38af07e313aff74412f493a62a2edcb5296f580d03fb47b5820c482da6fd984b",
+   "lab_sha256": "e2b20c709885c4329259497551c88ed5327446691e1b8816888028fee2f889bf",
    "lab_tracked": true,
-   "public_sha256": "38af07e313aff74412f493a62a2edcb5296f580d03fb47b5820c482da6fd984b",
+   "public_sha256": "e2b20c709885c4329259497551c88ed5327446691e1b8816888028fee2f889bf",
+   "redacted": false,
+   "substitutions": []
+  },
+  "experiments/neural_edge_pidi/local_measurements/exp1.json": {
+   "lab_path": "experiments/neural_edge_pidi/local_measurements/exp1.json",
+   "lab_sha256": "2bd9594de11f2b9c15554e48a5531bc91c9b7a3a03343d1c64ea2617290662bc",
+   "lab_tracked": true,
+   "public_sha256": "2bd9594de11f2b9c15554e48a5531bc91c9b7a3a03343d1c64ea2617290662bc",
+   "redacted": false,
+   "substitutions": []
+  },
+  "experiments/neural_edge_pidi/local_measurements/exp2.json": {
+   "lab_path": "experiments/neural_edge_pidi/local_measurements/exp2.json",
+   "lab_sha256": "2abbf0f8d6a963c449b2cb5aaab881f029d54ab97f6610fabb2848e1e17cff8a",
+   "lab_tracked": true,
+   "public_sha256": "2abbf0f8d6a963c449b2cb5aaab881f029d54ab97f6610fabb2848e1e17cff8a",
+   "redacted": false,
+   "substitutions": []
+  },
+  "experiments/neural_edge_pidi/local_measurements/exp3_export.json": {
+   "lab_path": "experiments/neural_edge_pidi/local_measurements/exp3_export.json",
+   "lab_sha256": "a84e608f370e4a5a7c592fefadd249926fcbe35d7357fcdf9373892e5d0f31b0",
+   "lab_tracked": true,
+   "public_sha256": "a84e608f370e4a5a7c592fefadd249926fcbe35d7357fcdf9373892e5d0f31b0",
+   "redacted": false,
+   "substitutions": []
+  },
+  "experiments/neural_edge_pidi/local_measurements/exp3_extra.json": {
+   "lab_path": "experiments/neural_edge_pidi/local_measurements/exp3_extra.json",
+   "lab_sha256": "e6c45d22c5c9d8da44e2f26caef7f129366c35be6a90930920e5114de255c823",
+   "lab_tracked": true,
+   "public_sha256": "e6c45d22c5c9d8da44e2f26caef7f129366c35be6a90930920e5114de255c823",
+   "redacted": false,
+   "substitutions": []
+  },
+  "experiments/neural_edge_pidi/local_measurements/exp3_int8_ods.json": {
+   "lab_path": "experiments/neural_edge_pidi/local_measurements/exp3_int8_ods.json",
+   "lab_sha256": "6af09cbd448d035cc537387dbcff610ca6afa4663b3f6642b2445b3832a6ea78",
+   "lab_tracked": true,
+   "public_sha256": "6af09cbd448d035cc537387dbcff610ca6afa4663b3f6642b2445b3832a6ea78",
+   "redacted": false,
+   "substitutions": []
+  },
+  "experiments/neural_edge_pidi/local_measurements/exp3_repeat.json": {
+   "lab_path": "experiments/neural_edge_pidi/local_measurements/exp3_repeat.json",
+   "lab_sha256": "75bd08cf4d1d2e89962559f73412d17e897a2f4e816c4c7502f25e118451eba8",
+   "lab_tracked": true,
+   "public_sha256": "75bd08cf4d1d2e89962559f73412d17e897a2f4e816c4c7502f25e118451eba8",
+   "redacted": false,
+   "substitutions": []
+  },
+  "experiments/neural_edge_pidi/local_measurements/exp3_time.json": {
+   "lab_path": "experiments/neural_edge_pidi/local_measurements/exp3_time.json",
+   "lab_sha256": "9679f573d9866590604feb831ce200bebdd6fd8f37173dd68f06cbd3c5b0589e",
+   "lab_tracked": true,
+   "public_sha256": "9679f573d9866590604feb831ce200bebdd6fd8f37173dd68f06cbd3c5b0589e",
+   "redacted": false,
+   "substitutions": []
+  },
+  "experiments/neural_edge_pidi/local_measurements/exp4_ods.json": {
+   "lab_path": "experiments/neural_edge_pidi/local_measurements/exp4_ods.json",
+   "lab_sha256": "862acea851ee68acae8029eb1d09605effa2b80e9d8010f220a40db2c23b770b",
+   "lab_tracked": true,
+   "public_sha256": "862acea851ee68acae8029eb1d09605effa2b80e9d8010f220a40db2c23b770b",
+   "redacted": false,
+   "substitutions": []
+  },
+  "experiments/neural_edge_pidi/local_measurements/exp4_rank.json": {
+   "lab_path": "experiments/neural_edge_pidi/local_measurements/exp4_rank.json",
+   "lab_sha256": "2a2c3cbf3aa1d85c6c61fb734c7d0ba9ba300f7949732f495858b81adeeebded",
+   "lab_tracked": true,
+   "public_sha256": "2a2c3cbf3aa1d85c6c61fb734c7d0ba9ba300f7949732f495858b81adeeebded",
+   "redacted": false,
+   "substitutions": []
+  },
+  "experiments/neural_edge_pidi/local_measurements/exp5.json": {
+   "lab_path": "experiments/neural_edge_pidi/local_measurements/exp5.json",
+   "lab_sha256": "d049ee588b0116ab1130080d7a37a81dc178d78c03a0aedb998323bb97f3eb66",
+   "lab_tracked": true,
+   "public_sha256": "d049ee588b0116ab1130080d7a37a81dc178d78c03a0aedb998323bb97f3eb66",
    "redacted": false,
    "substitutions": []
   },
@@ -68,9 +172,9 @@
   },
   "experiments/neural_edge_pidi/manage.py": {
    "lab_path": "experiments/neural_edge_pidi/manage.py",
-   "lab_sha256": "2a43b5de61db62a18ae587e8b357dba552f4cb8232182b5756f3ccd33426a16f",
+   "lab_sha256": "725323c861f632f6fbaf0d90cd57de62c3210e7c75de2aad2fbc60c371530af7",
    "lab_tracked": true,
-   "public_sha256": "b03864c76a715c539ef9eb6e4ddbd2ed84518650e60d42d3966befc530613e12",
+   "public_sha256": "b4d302b479c8fe2deff9fa05ab3964f318fb47467f26a81074f17b5361d3522b",
    "redacted": true,
    "substitutions": [
     [
@@ -176,6 +280,14 @@
    "lab_sha256": "8815f8724abc9d701c4b59f48ef474e8f8a650064ed4326238b227bfb0b1bd66",
    "lab_tracked": true,
    "public_sha256": "8815f8724abc9d701c4b59f48ef474e8f8a650064ed4326238b227bfb0b1bd66",
+   "redacted": false,
+   "substitutions": []
+  },
+  "experiments/neural_edge_pidi/plans/w1.json": {
+   "lab_path": "experiments/neural_edge_pidi/plans/w1.json",
+   "lab_sha256": "8adc4698a252cee6f759d72dc077a8a08651519cd33ed402d07b82da504a79b0",
+   "lab_tracked": true,
+   "public_sha256": "8adc4698a252cee6f759d72dc077a8a08651519cd33ed402d07b82da504a79b0",
    "redacted": false,
    "substitutions": []
   },
@@ -645,9 +757,9 @@
   },
   "experiments/neural_edge_pidi/verify.py": {
    "lab_path": "experiments/neural_edge_pidi/verify.py",
-   "lab_sha256": "0cf04236b89ad442d028ab9ae9c12f8375a003068518bd6e0737625b79c23518",
+   "lab_sha256": "a23ccdfe094f18cb1496760994e2236ae83c059c0ed6f3d192bc6ca22c1bd3a4",
    "lab_tracked": true,
-   "public_sha256": "5c83da8008c90341f64278ad40f9635e93aaef67f883fbc3bf6362e6c79067d5",
+   "public_sha256": "a5210c025f4a1a5e0642c2d97c6ba18118eac148092d5a668dfd61d618744d9f",
    "redacted": false,
    "substitutions": [
     [
@@ -754,17 +866,17 @@
   },
   "space/README.md": {
    "lab_path": "experiments/neural_edge_pidi/space/README.md",
-   "lab_sha256": "abebc949897cbfdc9de0104b41cb0ad321bdfcc726e1f2de85c6c8f7e3449428",
+   "lab_sha256": "96cac736a22f7e27fa40fb47c460f5668da89ca5727868e72088d1f894478fc1",
    "lab_tracked": true,
-   "public_sha256": "abebc949897cbfdc9de0104b41cb0ad321bdfcc726e1f2de85c6c8f7e3449428",
+   "public_sha256": "96cac736a22f7e27fa40fb47c460f5668da89ca5727868e72088d1f894478fc1",
    "redacted": false,
    "substitutions": []
   },
   "space/app.py": {
    "lab_path": "experiments/neural_edge_pidi/space/app.py",
-   "lab_sha256": "2689c4afb1ea91b9af15660af8b29515f9916e13440018f6f9f527513eb917df",
+   "lab_sha256": "dab08765d727ea7a1377b3ed124fb89eb18dc6bb36d55b94c5e26ad931f37b7b",
    "lab_tracked": true,
-   "public_sha256": "2689c4afb1ea91b9af15660af8b29515f9916e13440018f6f9f527513eb917df",
+   "public_sha256": "dab08765d727ea7a1377b3ed124fb89eb18dc6bb36d55b94c5e26ad931f37b7b",
    "redacted": false,
    "substitutions": []
   },
@@ -817,6 +929,7 @@
    "substitutions": []
   },
   "src/pidiedge/edge_metrics.py": {
+   "changed_since_training": false,
    "lab_path": "experiments/neural_edge_pidi/code/kernelft_model_lab/edge_metrics.py",
    "lab_sha256": "4eff74a0e662a1a726b7c2506f1f6bee3d829586ef248415c6dfa02d46d6f779",
    "lab_tracked": true,
@@ -827,6 +940,7 @@
    "training_snapshot_sha256": "4eff74a0e662a1a726b7c2506f1f6bee3d829586ef248415c6dfa02d46d6f779"
   },
   "src/pidiedge/pidi_data.py": {
+   "changed_since_training": false,
    "lab_path": "src/kernelft_model_lab/pidi_data.py",
    "lab_sha256": "11c8f74d8f286cc92536db6894b1e4b932781018a22c8dcd08f6d5c007aafb09",
    "lab_tracked": true,
@@ -837,10 +951,11 @@
    "training_snapshot_sha256": "11c8f74d8f286cc92536db6894b1e4b932781018a22c8dcd08f6d5c007aafb09"
   },
   "src/pidiedge/pidi_edge.py": {
+   "changed_since_training": true,
    "lab_path": "src/kernelft_model_lab/pidi_edge.py",
-   "lab_sha256": "1b2bcca122d851465cda3fc626c833d081e696cb8fb9df5764f8ef3f17e3462e",
+   "lab_sha256": "fef614c876ab3f19e7c6937e8183f33df7b6d96fe664f87b4c17b983175eadeb",
    "lab_tracked": true,
-   "public_sha256": "1b2bcca122d851465cda3fc626c833d081e696cb8fb9df5764f8ef3f17e3462e",
+   "public_sha256": "fef614c876ab3f19e7c6937e8183f33df7b6d96fe664f87b4c17b983175eadeb",
    "redacted": false,
    "substitutions": [],
    "training_package_sha256": "89ae15ddb8a91826b223f4d8162723a76ec7b25a855befb42e383cdeb3a28090",
@@ -855,16 +970,23 @@
    "substitutions": []
   },
   "src/pidiedge/pidi_kaggle.py": {
+   "changed_since_training": true,
    "lab_path": "src/kernelft_model_lab/pidi_kaggle.py",
-   "lab_sha256": "8591de564170c674980d28aebf60ef6665d0a3ab4ab0e789153d3be0e9ec0bcc",
+   "lab_sha256": "4964c02c7e1da38d5e49e2444f6c69820651a4342e8df8c6d91fd9b0111e1127",
    "lab_tracked": true,
-   "public_sha256": "8591de564170c674980d28aebf60ef6665d0a3ab4ab0e789153d3be0e9ec0bcc",
+   "public_sha256": "77a889e973c40eb37db77ae925994a35cb58e1febe9a5f8a45fbf60b0ae7e292",
    "redacted": false,
-   "substitutions": [],
+   "substitutions": [
+    [
+     "kernelft_model_lab",
+     "pidiedge"
+    ]
+   ],
    "training_package_sha256": "ba864e0f11442664256a56c9ef250e31facd08e7287796b323c0b9cd43cc75e8",
    "training_snapshot_sha256": "8591de564170c674980d28aebf60ef6665d0a3ab4ab0e789153d3be0e9ec0bcc"
   },
   "src/pidiedge/pidi_teacher.py": {
+   "changed_since_training": false,
    "lab_path": "src/kernelft_model_lab/pidi_teacher.py",
    "lab_sha256": "711d11ff5cfc86f236910654e06029150647feae39c513c08cbc57388960f2ad",
    "lab_tracked": true,
@@ -875,16 +997,18 @@
    "training_snapshot_sha256": "711d11ff5cfc86f236910654e06029150647feae39c513c08cbc57388960f2ad"
   },
   "src/pidiedge/pidi_train.py": {
+   "changed_since_training": true,
    "lab_path": "src/kernelft_model_lab/pidi_train.py",
-   "lab_sha256": "de234f33944dd2b59eada7fefefb03248e37f26bb9c8a2334498c2722534b8d3",
+   "lab_sha256": "28fa193750ecba616b2d02be3f6da805daba08e88034fad51b167c55497722ac",
    "lab_tracked": true,
-   "public_sha256": "de234f33944dd2b59eada7fefefb03248e37f26bb9c8a2334498c2722534b8d3",
+   "public_sha256": "28fa193750ecba616b2d02be3f6da805daba08e88034fad51b167c55497722ac",
    "redacted": false,
    "substitutions": [],
    "training_package_sha256": "4bfb115db0ec3c69fa5f55d9b9f62a0e9c71a762ec3ca11fc5a37f194de56c99",
    "training_snapshot_sha256": "de234f33944dd2b59eada7fefefb03248e37f26bb9c8a2334498c2722534b8d3"
   },
   "src/pidiedge/pidi_voc.py": {
+   "changed_since_training": false,
    "lab_path": "src/kernelft_model_lab/pidi_voc.py",
    "lab_sha256": "47e6ac46501af209a39daf0cabba6866ea6c6736359051e9cd47326157600f8f",
    "lab_tracked": true,
@@ -895,6 +1019,7 @@
    "training_snapshot_sha256": "47e6ac46501af209a39daf0cabba6866ea6c6736359051e9cd47326157600f8f"
   },
   "src/pidiedge/specialist_preprocessing.py": {
+   "changed_since_training": false,
    "lab_path": "experiments/neural_edge_pidi/code/kernelft_model_lab/specialist_preprocessing.py",
    "lab_sha256": "3dd83b5346374ba3c0c39048870dc01f95976ee2bf00a1f02c465c5b1ed98211",
    "lab_tracked": true,
@@ -989,9 +1114,22 @@
      "pidiedge"
     ]
    ]
+  },
+  "tests/test_pidi_wave1.py": {
+   "lab_path": "tests/test_pidi_wave1.py",
+   "lab_sha256": "f956e123a8a49de6f3dbc64800e6c71b1b138c7afcc2b8ee14f6b22552281ba3",
+   "lab_tracked": true,
+   "public_sha256": "e72a1e9a6e14d3daf2536bbc1b37b8e778f3da155faa1490b96f960a548b4ebb",
+   "redacted": false,
+   "substitutions": [
+    [
+     "kernelft_model_lab",
+     "pidiedge"
+    ]
+   ]
   }
  },
- "lab_commit": "053504aaa01181e7d3d8ecbaf5e86ce10db38358",
+ "lab_commit": "53eee4dee0677ebe9ac4236b9689724115abb427",
  "substitutions": [
   [
    "kernelft_model_lab",
@@ -1002,5 +1140,6 @@
    "OWNER = \"your-kaggle-username\"  # set to your own Kaggle user"
   ]
  ],
- "test_opened_at_commit": "0a3341bec6388546a95b93764a46f703af1c22f4"
+ "test_opened_at_commit": "0a3341bec6388546a95b93764a46f703af1c22f4",
+ "training_code_public_commit": "a25c2f9"
 }

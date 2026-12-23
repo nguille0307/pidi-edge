@@ -249,6 +249,55 @@ def check_val(numbers: Numbers, problems: list) -> None:
                             numbers.add(f"bench.{name}.{side}.{metric}", value, f"records/bench/{path.name}")
 
 
+# ------------------------------------------------------------------ local measurements
+LOCAL = HERE / "local_measurements"
+# (name, file, path inside the JSON): measurements without retraining quoted in CONCLUSIONS.md.
+# Read from the saved JSON, not recomputed: their per-image counts are not in the repository.
+LOCAL_NUMBERS = [
+    ("local.uded_dev_x1.5", "exp1", ("small_biped__uded_dev__x1.5", "vs_full")),
+    ("local.uded_dev_x0.75", "exp1", ("small_biped__uded_dev__x0.75", "vs_full")),
+    ("local.drop_side1.bsds_val", "exp4_ods", ("small_bsds__bsds_val__drop1", "vs_full")),
+    ("local.drop_side1.biped2_val", "exp4_ods", ("small_biped__biped2_val__drop1", "vs_full")),
+    ("local.prune10.biped2_val", "exp4_ods", ("small_biped__biped2_val__prune10", "vs_full")),
+    ("local.nms_oracle.bsds_val", "exp5", ("small_bsds__bsds_val__nms_oracle", "vs_base")),
+    ("local.nms_oracle.biped2_val", "exp5", ("small_biped__biped2_val__nms_oracle", "vs_base")),
+    ("local.int8_worst.uded_dev", "exp3_int8_ods", ("nano_diag__uded_dev__ort_int8_convonly_headsfp", "vs_torch_fp32")),
+    ("local.bsds_val_other_matching", "exp5", ("small_bsds__bsds_val__nms_check", "ods")),
+    ("local.ms6.nano_int8", "exp3_time", ("ms", "6", "pidi-nano/ort_int8_minmax", "median")),
+    ("local.ms6.nano_fp32_same_session", "exp3_time", ("ms", "6", "pidi-nano/ort", "median")),
+    ("local.ms6.nano_torch", "exp3_repeat", ("ms", "6", "pidi-nano/torch", "median")),
+    ("local.ms6.nano_ort", "exp3_repeat", ("ms", "6", "pidi-nano/ort", "median")),
+    ("local.ms6.teed_torch", "exp3_repeat", ("ms", "6", "teed/torch", "median")),
+    ("local.ms6.teed_ort", "exp3_repeat", ("ms", "6", "teed/ort", "median")),
+    ("local.ms6.teed_ort_depthtospace", "exp3_repeat", ("profile_ms", "teed/6t", "DepthToSpace")),
+    ("local.ms6.slim_random_weights", "exp3_extra", ("ms", "6", "w32_64_96_96_s8_poolS1", "median")),
+    ("local.ms6.small_random_weights", "exp3_extra", ("ms", "6", "small30_12", "median")),
+]
+
+
+def check_local(numbers: Numbers, problems: list) -> None:
+    if not LOCAL.exists():
+        return
+    for name, file, keys in LOCAL_NUMBERS:
+        value = load(LOCAL / f"{file}.json")
+        for key in keys:
+            value = value[key]
+        source = f"local_measurements/{file}.json {'.'.join(keys)}"
+        if isinstance(value, dict):
+            numbers.add(f"{name}.delta", value["delta"], source)
+            for side, bound in zip(("low", "high"), value["ci95"]):
+                numbers.add(f"{name}.ci_{side}", bound, source)
+        else:
+            numbers.add(name, value, source)
+    surround = {k: v["vs_base_all100"]["delta"] for k, v in load(LOCAL / "exp5.json").items() if "__surround_" in k}
+    if len(surround) != 6 or max(surround.values()) >= 0:
+        problems.append("surround inhibition: expected six settings, all below the baseline")
+    numbers.add("local.surround_best.bsds_val.delta", max(surround.values()), "local_measurements/exp5.json, best of six")
+    # wave 1: decision thresholds and the slim model's size (tests/test_pidi_wave1.py checks the size on the model)
+    for name, value in (("w1.rule_m.min_delta", 0.003), ("w1.port_wd0.min_ods", 0.745), ("w1.slim.parameters", 132_585)):
+        numbers.add(name, value, "pre-registration, README.md section 'Ola 1'")
+
+
 # ------------------------------------------------------------------------- provenance
 def check_provenance(problems: list) -> None:
     """Public files, with the documented substitutions undone, must hash to the lab's committed
@@ -258,6 +307,7 @@ def check_provenance(problems: list) -> None:
         return  # running inside the lab
     record = load(path)
     trained = redacted = 0
+    changed = []
     for dest, row in record["files"].items():
         if row.get("redacted"):  # the lab Kaggle user name was blanked: bytes cannot be mapped back
             redacted += 1
@@ -272,11 +322,17 @@ def check_provenance(problems: list) -> None:
             problems.append(f"{dest}: differs from the lab file it was exported from")
         snapshot = row.get("training_snapshot_sha256")
         if snapshot is not None:
-            trained += 1
-            if snapshot != row["lab_sha256"]:
+            if snapshot == row["lab_sha256"]:
+                trained += 1
+            elif row.get("changed_since_training"):
+                changed.append(Path(dest).name)
+            else:
                 problems.append(f"{dest}: not the code that trained the E9 models")
     print(f"provenance: {len(record['files']) - redacted} files match the lab byte for byte ({redacted} with a "
-          f"redacted line); {trained} modules equal the training snapshot")
+          f"redacted line); {trained} modules equal the code that trained the E9 models")
+    if changed:
+        print(f"provenance: changed after E9 for wave 1: {', '.join(changed)}; the code that trained the released "
+              f"models is at commit {record['training_code_public_commit']}")
 
 
 # --------------------------------------------------------------------------- --check
@@ -331,6 +387,7 @@ def main() -> int:
         check_provenance(problems)
         check_test(numbers, problems)
         check_val(numbers, problems)
+        check_local(numbers, problems)
         (HERE / "numbers.json").write_text(json.dumps(numbers.items, indent=1, sort_keys=True, ensure_ascii=False) + "\n",
                                            encoding="utf-8")
         print(f"numbers.json: {len(numbers.items)} named numbers")

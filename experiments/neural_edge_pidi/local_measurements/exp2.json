@@ -1,0 +1,369 @@
+{
+ "input": [
+  720,
+  1280
+ ],
+ "rounds": 12,
+ "models": {
+  "lat_nano": {
+   "total_params": 87997,
+   "total_gmac": 9.707,
+   "gmac_by_op": {
+    "stem": 0.498,
+    "depthwise": 1.509,
+    "pointwise": 4.055,
+    "cdcm_reduce": 0.267,
+    "cdcm_dilated": 2.82,
+    "csam": 0.083,
+    "side1x": 0.01,
+    "shortcut": 0.461,
+    "fuse": 0.004
+   },
+   "modules": {
+    "stem": {
+     "params": 540,
+     "gmac": 0.4977
+    },
+    "fuse": {
+     "params": 5,
+     "gmac": 0.0037
+    },
+    "stage1": {
+     "params": 2060,
+     "gmac": 1.8985
+    },
+    "stage2": {
+     "params": 8340,
+     "gmac": 1.9123
+    },
+    "stage3": {
+     "params": 29480,
+     "gmac": 1.6934
+    },
+    "stage4": {
+     "params": 36240,
+     "gmac": 0.5207
+    },
+    "cdcm1": {
+     "params": 2472,
+     "gmac": 2.2708
+    },
+    "csam1": {
+     "params": 72,
+     "gmac": 0.0627
+    },
+    "side1x1_1": {
+     "params": 9,
+     "gmac": 0.0074
+    },
+    "cdcm2": {
+     "params": 2632,
+     "gmac": 0.6046
+    },
+    "csam2": {
+     "params": 72,
+     "gmac": 0.0157
+    },
+    "side1x1_2": {
+     "params": 9,
+     "gmac": 0.0018
+    },
+    "cdcm3": {
+     "params": 2952,
+     "gmac": 0.1696
+    },
+    "csam3": {
+     "params": 72,
+     "gmac": 0.0039
+    },
+    "side1x1_3": {
+     "params": 9,
+     "gmac": 0.0005
+    },
+    "cdcm4": {
+     "params": 2952,
+     "gmac": 0.0424
+    },
+    "csam4": {
+     "params": 72,
+     "gmac": 0.001
+    },
+    "side1x1_4": {
+     "params": 9,
+     "gmac": 0.0001
+    }
+   },
+   "other_cores": {
+    "6": [
+     {
+      "other_cores": 0.67,
+      "free_ram_gb": 7.14,
+      "quiet": true
+     },
+     1.04
+    ],
+    "1": [
+     {
+      "other_cores": 0.75,
+      "free_ram_gb": 7.16,
+      "quiet": true
+     },
+     1.0
+    ]
+   },
+   "ms": {
+    "6": {
+     "stem": 15.7,
+     "stage1": 209.0,
+     "cdcm1": 90.1,
+     "csam1": 22.2,
+     "side1x1_1": 10.2,
+     "stage2": 170.5,
+     "cdcm2": 28.3,
+     "csam2": 6.4,
+     "side1x1_2": 2.4,
+     "upsample": 6.8,
+     "stage3": 71.5,
+     "cdcm3": 9.2,
+     "csam3": 1.4,
+     "side1x1_3": 0.5,
+     "stage4": 20.7,
+     "cdcm4": 2.4,
+     "csam4": 0.7,
+     "side1x1_4": 0.2,
+     "fuse": 10.7,
+     "sigmoid": 0.2,
+     "TOTAL": 679.4
+    },
+    "1": {
+     "stem": 32.5,
+     "stage1": 217.1,
+     "cdcm1": 159.3,
+     "csam1": 24.3,
+     "side1x1_1": 1.6,
+     "stage2": 329.5,
+     "cdcm2": 46.8,
+     "csam2": 6.8,
+     "side1x1_2": 0.5,
+     "upsample": 19.8,
+     "stage3": 187.5,
+     "cdcm3": 14.8,
+     "csam3": 1.7,
+     "side1x1_3": 0.1,
+     "stage4": 67.1,
+     "cdcm4": 3.4,
+     "csam4": 0.6,
+     "side1x1_4": 0.0,
+     "fuse": 1.7,
+     "sigmoid": 0.6,
+     "TOTAL": 1120.1
+    }
+   },
+   "ort_ms_6t": {
+    "other:ReorderOutput": 57.0,
+    "stage1": 53.6,
+    "cdcm1": 50.8,
+    "stage2": 36.1,
+    "stage3": 23.0,
+    "csam1": 14.0,
+    "cdcm2": 13.9,
+    "other:Resize": 7.8,
+    "stem": 7.7,
+    "stage4": 6.9,
+    "cdcm3": 4.4,
+    "other:y": 3.8,
+    "other:ReorderInput": 3.7,
+    "side1x1_1": 3.5,
+    "csam2": 3.2,
+    "cdcm4": 0.9,
+    "other:Concat": 0.9,
+    "csam3": 0.8,
+    "side1x1_2": 0.7,
+    "csam4": 0.3,
+    "side1x1_3": 0.2,
+    "side1x1_4": 0.1
+   },
+   "ort_ms_6t_total": 293.3
+  },
+  "lat_small": {
+   "total_params": 189043,
+   "total_gmac": 20.239,
+   "gmac_by_op": {
+    "stem": 0.746,
+    "depthwise": 2.264,
+    "pointwise": 9.124,
+    "cdcm_reduce": 0.601,
+    "cdcm_dilated": 6.345,
+    "csam": 0.103,
+    "side1x": 0.015,
+    "shortcut": 1.037,
+    "fuse": 0.004
+   },
+   "modules": {
+    "stem": {
+     "params": 810,
+     "gmac": 0.7465
+    },
+    "fuse": {
+     "params": 5,
+     "gmac": 0.0037
+    },
+    "stage1": {
+     "params": 3990,
+     "gmac": 3.6772
+    },
+    "stage2": {
+     "params": 17310,
+     "gmac": 3.9744
+    },
+    "stage3": {
+     "params": 63420,
+     "gmac": 3.6461
+    },
+    "stage4": {
+     "params": 78360,
+     "gmac": 1.1267
+    },
+    "cdcm1": {
+     "params": 5556,
+     "gmac": 5.1094
+    },
+    "csam1": {
+     "params": 88,
+     "gmac": 0.0774
+    },
+    "side1x1_1": {
+     "params": 13,
+     "gmac": 0.0111
+    },
+    "cdcm2": {
+     "params": 5916,
+     "gmac": 1.3603
+    },
+    "csam2": {
+     "params": 88,
+     "gmac": 0.0194
+    },
+    "side1x1_2": {
+     "params": 13,
+     "gmac": 0.0028
+    },
+    "cdcm3": {
+     "params": 6636,
+     "gmac": 0.3815
+    },
+    "csam3": {
+     "params": 88,
+     "gmac": 0.0048
+    },
+    "side1x1_3": {
+     "params": 13,
+     "gmac": 0.0007
+    },
+    "cdcm4": {
+     "params": 6636,
+     "gmac": 0.0954
+    },
+    "csam4": {
+     "params": 88,
+     "gmac": 0.0012
+    },
+    "side1x1_4": {
+     "params": 13,
+     "gmac": 0.0002
+    }
+   },
+   "other_cores": {
+    "6": [
+     {
+      "other_cores": 0.61,
+      "free_ram_gb": 6.41,
+      "quiet": true
+     },
+     1.01
+    ],
+    "1": [
+     {
+      "other_cores": 0.65,
+      "free_ram_gb": 6.35,
+      "quiet": true
+     },
+     0.61
+    ]
+   },
+   "ms": {
+    "6": {
+     "stem": 18.7,
+     "stage1": 243.3,
+     "cdcm1": 121.6,
+     "csam1": 25.3,
+     "side1x1_1": 11.1,
+     "stage2": 240.4,
+     "cdcm2": 38.8,
+     "csam2": 6.2,
+     "side1x1_2": 3.0,
+     "upsample": 7.0,
+     "stage3": 126.3,
+     "cdcm3": 12.9,
+     "csam3": 1.4,
+     "side1x1_3": 0.6,
+     "stage4": 42.9,
+     "cdcm4": 3.9,
+     "csam4": 0.6,
+     "side1x1_4": 0.2,
+     "fuse": 10.6,
+     "sigmoid": 0.3,
+     "TOTAL": 920.8
+    },
+    "1": {
+     "stem": 36.3,
+     "stage1": 312.9,
+     "cdcm1": 236.4,
+     "csam1": 26.8,
+     "side1x1_1": 2.2,
+     "stage2": 510.9,
+     "cdcm2": 79.7,
+     "csam2": 6.9,
+     "side1x1_2": 0.5,
+     "upsample": 19.1,
+     "stage3": 323.2,
+     "cdcm3": 22.3,
+     "csam3": 1.7,
+     "side1x1_3": 0.1,
+     "stage4": 113.0,
+     "cdcm4": 5.2,
+     "csam4": 0.5,
+     "side1x1_4": 0.0,
+     "fuse": 1.7,
+     "sigmoid": 0.6,
+     "TOTAL": 1702.0
+    }
+   },
+   "ort_ms_6t": {
+    "stage1": 137.4,
+    "other:ReorderOutput": 88.1,
+    "cdcm1": 75.8,
+    "stage2": 75.2,
+    "stage3": 43.4,
+    "other:ReorderInput": 26.7,
+    "cdcm2": 18.7,
+    "csam1": 16.0,
+    "stage4": 12.8,
+    "other:Resize": 8.1,
+    "stem": 7.8,
+    "cdcm3": 6.4,
+    "side1x1_1": 4.5,
+    "csam2": 4.0,
+    "other:y": 3.9,
+    "cdcm4": 1.3,
+    "side1x1_2": 1.2,
+    "csam3": 0.9,
+    "other:Concat": 0.8,
+    "csam4": 0.3,
+    "side1x1_3": 0.2,
+    "side1x1_4": 0.1
+   },
+   "ort_ms_6t_total": 533.9
+  }
+ }
+}

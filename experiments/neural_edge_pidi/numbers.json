@@ -1523,6 +1523,146 @@
   "source": "test/latency.json",
   "value": 58910.0
  },
+ "local.bsds_val_other_matching": {
+  "source": "local_measurements/exp5.json small_bsds__bsds_val__nms_check.ods",
+  "value": 0.76349
+ },
+ "local.drop_side1.biped2_val.ci_high": {
+  "source": "local_measurements/exp4_ods.json small_biped__biped2_val__drop1.vs_full",
+  "value": -0.00119
+ },
+ "local.drop_side1.biped2_val.ci_low": {
+  "source": "local_measurements/exp4_ods.json small_biped__biped2_val__drop1.vs_full",
+  "value": -0.00445
+ },
+ "local.drop_side1.biped2_val.delta": {
+  "source": "local_measurements/exp4_ods.json small_biped__biped2_val__drop1.vs_full",
+  "value": -0.00284
+ },
+ "local.drop_side1.bsds_val.ci_high": {
+  "source": "local_measurements/exp4_ods.json small_bsds__bsds_val__drop1.vs_full",
+  "value": 0.00062
+ },
+ "local.drop_side1.bsds_val.ci_low": {
+  "source": "local_measurements/exp4_ods.json small_bsds__bsds_val__drop1.vs_full",
+  "value": -0.00052
+ },
+ "local.drop_side1.bsds_val.delta": {
+  "source": "local_measurements/exp4_ods.json small_bsds__bsds_val__drop1.vs_full",
+  "value": 0.00011
+ },
+ "local.int8_worst.uded_dev.ci_high": {
+  "source": "local_measurements/exp3_int8_ods.json nano_diag__uded_dev__ort_int8_convonly_headsfp.vs_torch_fp32",
+  "value": -0.01855
+ },
+ "local.int8_worst.uded_dev.ci_low": {
+  "source": "local_measurements/exp3_int8_ods.json nano_diag__uded_dev__ort_int8_convonly_headsfp.vs_torch_fp32",
+  "value": -0.05622
+ },
+ "local.int8_worst.uded_dev.delta": {
+  "source": "local_measurements/exp3_int8_ods.json nano_diag__uded_dev__ort_int8_convonly_headsfp.vs_torch_fp32",
+  "value": -0.03874
+ },
+ "local.ms6.nano_fp32_same_session": {
+  "source": "local_measurements/exp3_time.json ms.6.pidi-nano/ort.median",
+  "value": 320.7
+ },
+ "local.ms6.nano_int8": {
+  "source": "local_measurements/exp3_time.json ms.6.pidi-nano/ort_int8_minmax.median",
+  "value": 471.7
+ },
+ "local.ms6.nano_ort": {
+  "source": "local_measurements/exp3_repeat.json ms.6.pidi-nano/ort.median",
+  "value": 296.8
+ },
+ "local.ms6.nano_torch": {
+  "source": "local_measurements/exp3_repeat.json ms.6.pidi-nano/torch.median",
+  "value": 692.7
+ },
+ "local.ms6.slim_random_weights": {
+  "source": "local_measurements/exp3_extra.json ms.6.w32_64_96_96_s8_poolS1.median",
+  "value": 271.0
+ },
+ "local.ms6.small_random_weights": {
+  "source": "local_measurements/exp3_extra.json ms.6.small30_12.median",
+  "value": 528.9
+ },
+ "local.ms6.teed_ort": {
+  "source": "local_measurements/exp3_repeat.json ms.6.teed/ort.median",
+  "value": 506.5
+ },
+ "local.ms6.teed_ort_depthtospace": {
+  "source": "local_measurements/exp3_repeat.json profile_ms.teed/6t.DepthToSpace",
+  "value": 214.4
+ },
+ "local.ms6.teed_torch": {
+  "source": "local_measurements/exp3_repeat.json ms.6.teed/torch.median",
+  "value": 347.1
+ },
+ "local.nms_oracle.biped2_val.ci_high": {
+  "source": "local_measurements/exp5.json small_biped__biped2_val__nms_oracle.vs_base",
+  "value": -0.00175
+ },
+ "local.nms_oracle.biped2_val.ci_low": {
+  "source": "local_measurements/exp5.json small_biped__biped2_val__nms_oracle.vs_base",
+  "value": -0.00601
+ },
+ "local.nms_oracle.biped2_val.delta": {
+  "source": "local_measurements/exp5.json small_biped__biped2_val__nms_oracle.vs_base",
+  "value": -0.00384
+ },
+ "local.nms_oracle.bsds_val.ci_high": {
+  "source": "local_measurements/exp5.json small_bsds__bsds_val__nms_oracle.vs_base",
+  "value": -0.0046
+ },
+ "local.nms_oracle.bsds_val.ci_low": {
+  "source": "local_measurements/exp5.json small_bsds__bsds_val__nms_oracle.vs_base",
+  "value": -0.00694
+ },
+ "local.nms_oracle.bsds_val.delta": {
+  "source": "local_measurements/exp5.json small_bsds__bsds_val__nms_oracle.vs_base",
+  "value": -0.00573
+ },
+ "local.prune10.biped2_val.ci_high": {
+  "source": "local_measurements/exp4_ods.json small_biped__biped2_val__prune10.vs_full",
+  "value": -0.00193
+ },
+ "local.prune10.biped2_val.ci_low": {
+  "source": "local_measurements/exp4_ods.json small_biped__biped2_val__prune10.vs_full",
+  "value": -0.00767
+ },
+ "local.prune10.biped2_val.delta": {
+  "source": "local_measurements/exp4_ods.json small_biped__biped2_val__prune10.vs_full",
+  "value": -0.00434
+ },
+ "local.surround_best.bsds_val.delta": {
+  "source": "local_measurements/exp5.json, best of six",
+  "value": -0.00101
+ },
+ "local.uded_dev_x0.75.ci_high": {
+  "source": "local_measurements/exp1.json small_biped__uded_dev__x0.75.vs_full",
+  "value": -0.0295
+ },
+ "local.uded_dev_x0.75.ci_low": {
+  "source": "local_measurements/exp1.json small_biped__uded_dev__x0.75.vs_full",
+  "value": -0.05476
+ },
+ "local.uded_dev_x0.75.delta": {
+  "source": "local_measurements/exp1.json small_biped__uded_dev__x0.75.vs_full",
+  "value": -0.04186
+ },
+ "local.uded_dev_x1.5.ci_high": {
+  "source": "local_measurements/exp1.json small_biped__uded_dev__x1.5.vs_full",
+  "value": 0.03774
+ },
+ "local.uded_dev_x1.5.ci_low": {
+  "source": "local_measurements/exp1.json small_biped__uded_dev__x1.5.vs_full",
+  "value": 0.00244
+ },
+ "local.uded_dev_x1.5.delta": {
+  "source": "local_measurements/exp1.json small_biped__uded_dev__x1.5.vs_full",
+  "value": 0.02158
+ },
  "ratio.pidi-edge-base_vs_pidinet.gmac": {
   "source": "test/latency.json (ratio)",
   "value": 1.0
@@ -5150,6 +5290,18 @@
  "val.s2.s_e6_labellift/state_010000.uded_dev.ois": {
   "source": "records/s2/scores.json",
   "value": 0.7793348671825979
+ },
+ "w1.port_wd0.min_ods": {
+  "source": "pre-registration, README.md section 'Ola 1'",
+  "value": 0.745
+ },
+ "w1.rule_m.min_delta": {
+  "source": "pre-registration, README.md section 'Ola 1'",
+  "value": 0.003
+ },
+ "w1.slim.parameters": {
+  "source": "pre-registration, README.md section 'Ola 1'",
+  "value": 132585.0
  },
  "weights.biped_base_s0.parameters_deploy": {
   "source": "test/weights.json",

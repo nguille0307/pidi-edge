@@ -126,10 +126,15 @@ class PDCBlock(nn.Module):
 
 
 class CompactDilation(nn.Module):
-    """CDCM: 1×1 reduction then summed dilated 3×3 convolutions."""
+    """CDCM: 1×1 reduction then summed dilated 3×3 convolutions.
 
-    def __init__(self, in_channels: int, channels: int, dilations=(5, 7, 9, 11)) -> None:
+    ``pooled``: the dilated convolutions run on 2× average-pooled features and their sum
+    is resized back, so dilation d covers about the same context as 2d at full size.
+    """
+
+    def __init__(self, in_channels: int, channels: int, dilations=(5, 7, 9, 11), pooled: bool = False) -> None:
         super().__init__()
+        self.pooled = pooled
         self.reduce = nn.Sequential(nn.ReLU(), nn.Conv2d(in_channels, channels, 1))
         self.branches = nn.ModuleList(
             nn.Conv2d(channels, channels, 3, padding=d, dilation=d, bias=False)
@@ -138,7 +143,12 @@ class CompactDilation(nn.Module):
 
     def forward(self, value: torch.Tensor) -> torch.Tensor:
         value = self.reduce(value)
-        return sum(branch(value) for branch in self.branches)
+        if not self.pooled:
+            return sum(branch(value) for branch in self.branches)
+        size = value.shape[-2:]
+        value = functional.avg_pool2d(value, 2)
+        value = sum(branch(value) for branch in self.branches)
+        return functional.interpolate(value, size=size, mode="bilinear", align_corners=False)
 
 
 class SpatialAttention(nn.Module):
@@ -186,6 +196,13 @@ class PiDiEdgeConfig:
     crisp_channels: int = 16
     # E7: stages before this index get a plain 1×1 side output instead of CDCM+CSAM.
     dilation_from: int = 0
+    # Slim Small (wave 1): explicit stage widths instead of (C, 2C, 4C, 4C); the first is the stem's.
+    widths: tuple[int, ...] | None = None
+    # Slim Small (wave 1): run the stage-1 CDCM at half resolution, with POOLED_DILATIONS.
+    pool_first_side: bool = False
+
+
+POOLED_DILATIONS = (2, 3, 4, 5)  # reach 4, 6, 8 and 10 pixels at full size
 
 
 VARIANTS: dict[str, PiDiEdgeConfig] = {
@@ -204,7 +221,9 @@ class PiDiEdge(nn.Module):
             raise ValueError("PiDiEdge expects RGB (3) or RGB+guidance (6) channels")
         self.config = config
         width = config.width
-        widths = (width, 2 * width, 4 * width, 4 * width)
+        widths = tuple(config.widths) if config.widths else (width, 2 * width, 4 * width, 4 * width)
+        if len(widths) != 4 or widths[0] != width:
+            raise ValueError("widths needs four stages and must start at the stem width")
         self.stride = 8
         self.color = OpponentColor() if config.color_stem else nn.Identity()
         if config.color_stem:
@@ -233,7 +252,8 @@ class PiDiEdge(nn.Module):
         if config.dilation_module:
             self.sides = nn.ModuleList(
                 nn.Sequential(
-                    CompactDilation(w, config.side_channels),
+                    CompactDilation(w, config.side_channels, POOLED_DILATIONS, pooled=True)
+                    if config.pool_first_side and index == 0 else CompactDilation(w, config.side_channels),
                     SpatialAttention(config.side_channels),
                     nn.Conv2d(config.side_channels, 1, 1),
                 )

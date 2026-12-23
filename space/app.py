@@ -14,6 +14,7 @@ from pidi_edge import build_pidi_edge, reparameterize
 HERE = Path(__file__).resolve().parent
 MODELS: dict[str, str] = json.loads((HERE / "models.json").read_text(encoding="utf-8"))
 REPO_URL = "https://github.com/nguille0307/pidi-edge"
+RESULTS = (HERE / "README.md").read_text(encoding="utf-8").split("## What to expect", 1)[1].split("Example images", 1)[0]
 torch.set_num_threads(max(1, torch.get_num_threads()))
 
 
@@ -70,8 +71,11 @@ with gr.Blocks(title="PiDi-Edge") as demo:
         "Lightweight edge detectors with exactly the architecture and cost of PiDiNet-Tiny / -Small / PiDiNet, "
         "trained with per-dataset recipes. The *BSDS recipe* models follow object contours; the *BIPED recipe* "
         "models mark every visible edge, texture included. Weights are the first training seed of each model "
-        f"(not hand-picked). Code, pre-registration and every reported number: [{REPO_URL}]({REPO_URL})."
+        f"(not hand-picked). Code, pre-registration and every reported number: [{REPO_URL}]({REPO_URL}) "
+        "(private until the work is finished)."
     )
+    with gr.Accordion("Which model should I use, and how good is it?", open=False):
+        gr.Markdown(RESULTS)
     with gr.Row():
         with gr.Column():
             image = gr.Image(label="Image", type="numpy", image_mode="RGB")

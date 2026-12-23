@@ -1,0 +1,242 @@
+{
+ "small_biped__biped2_val__ort_dyn": {
+  "ods": 0.87565,
+  "ois": 0.89168,
+  "ap": 0.9286,
+  "ods_threshold": 0.42,
+  "ods_recall": 0.89274,
+  "ods_precision": 0.8592,
+  "vs_torch_fp32": {
+   "delta": 0.0,
+   "ci95": [
+    -0.0,
+    0.0
+   ]
+  }
+ },
+ "small_biped__biped2_val__ort_int8_minmax": {
+  "ods": 0.872,
+  "ois": 0.88897,
+  "ap": 0.92641,
+  "ods_threshold": 0.38,
+  "ods_recall": 0.88509,
+  "ods_precision": 0.8593,
+  "vs_torch_fp32": {
+   "delta": -0.00365,
+   "ci95": [
+    -0.00602,
+    -0.00133
+   ]
+  }
+ },
+ "small_biped__biped2_val__ort_int8_convonly_headsfp": {
+  "ods": 0.8693,
+  "ois": 0.88619,
+  "ap": 0.92577,
+  "ods_threshold": 0.39384,
+  "ods_recall": 0.88204,
+  "ods_precision": 0.85692,
+  "vs_torch_fp32": {
+   "delta": -0.00635,
+   "ci95": [
+    -0.0099,
+    -0.00316
+   ]
+  }
+ },
+ "small_biped__biped2_val__ort_int8_pct_convonly_headsfp": {
+  "ods": 0.87325,
+  "ois": 0.88966,
+  "ap": 0.92631,
+  "ods_threshold": 0.39,
+  "ods_recall": 0.88988,
+  "ods_precision": 0.85723,
+  "vs_torch_fp32": {
+   "delta": -0.0024,
+   "ci95": [
+    -0.00531,
+    -0.00013
+   ]
+  }
+ },
+ "small_biped__uded_dev__ort_dyn": {
+  "ods": 0.81427,
+  "ois": 0.82468,
+  "ap": 0.75527,
+  "ods_threshold": 0.12,
+  "ods_recall": 0.74609,
+  "ods_precision": 0.89616,
+  "vs_torch_fp32": {
+   "delta": -0.0,
+   "ci95": [
+    -0.0,
+    0.0
+   ]
+  }
+ },
+ "small_biped__uded_dev__ort_int8_minmax": {
+  "ods": 0.80966,
+  "ois": 0.82172,
+  "ap": 0.75497,
+  "ods_threshold": 0.11,
+  "ods_recall": 0.74219,
+  "ods_precision": 0.89063,
+  "vs_torch_fp32": {
+   "delta": -0.00461,
+   "ci95": [
+    -0.00991,
+    -0.00021
+   ]
+  }
+ },
+ "small_biped__uded_dev__ort_int8_convonly_headsfp": {
+  "ods": 0.79751,
+  "ois": 0.81203,
+  "ap": 0.73199,
+  "ods_threshold": 0.14,
+  "ods_recall": 0.73682,
+  "ods_precision": 0.8691,
+  "vs_torch_fp32": {
+   "delta": -0.01676,
+   "ci95": [
+    -0.02843,
+    -0.00732
+   ]
+  }
+ },
+ "small_biped__uded_dev__ort_int8_pct_convonly_headsfp": {
+  "ods": 0.80466,
+  "ois": 0.81793,
+  "ap": 0.72444,
+  "ods_threshold": 0.12,
+  "ods_recall": 0.74676,
+  "ods_precision": 0.87229,
+  "vs_torch_fp32": {
+   "delta": -0.00961,
+   "ci95": [
+    -0.02186,
+    -0.00186
+   ]
+  }
+ },
+ "nano_diag__biped2_val__ort_dyn": {
+  "ods": 0.85046,
+  "ois": 0.86903,
+  "ap": 0.90932,
+  "ods_threshold": 0.31465,
+  "ods_recall": 0.8629,
+  "ods_precision": 0.83838,
+  "vs_torch_fp32": {
+   "delta": 0.0,
+   "ci95": [
+    -0.0,
+    0.0
+   ]
+  }
+ },
+ "nano_diag__biped2_val__ort_int8_minmax": {
+  "ods": 0.84682,
+  "ois": 0.86806,
+  "ap": 0.90875,
+  "ods_threshold": 0.27,
+  "ods_recall": 0.85342,
+  "ods_precision": 0.84033,
+  "vs_torch_fp32": {
+   "delta": -0.00364,
+   "ci95": [
+    -0.0061,
+    -0.00075
+   ]
+  }
+ },
+ "nano_diag__biped2_val__ort_int8_convonly_headsfp": {
+  "ods": 0.84646,
+  "ois": 0.86538,
+  "ap": 0.90763,
+  "ods_threshold": 0.28313,
+  "ods_recall": 0.84861,
+  "ods_precision": 0.84433,
+  "vs_torch_fp32": {
+   "delta": -0.004,
+   "ci95": [
+    -0.00641,
+    -0.00074
+   ]
+  }
+ },
+ "nano_diag__biped2_val__ort_int8_pct_convonly_headsfp": {
+  "ods": 0.84803,
+  "ois": 0.86709,
+  "ap": 0.90789,
+  "ods_threshold": 0.28232,
+  "ods_recall": 0.85562,
+  "ods_precision": 0.84057,
+  "vs_torch_fp32": {
+   "delta": -0.00244,
+   "ci95": [
+    -0.00474,
+    0.00014
+   ]
+  }
+ },
+ "nano_diag__uded_dev__ort_dyn": {
+  "ods": 0.76062,
+  "ois": 0.77856,
+  "ap": 0.6925,
+  "ods_threshold": 0.03,
+  "ods_recall": 0.68782,
+  "ods_precision": 0.85064,
+  "vs_torch_fp32": {
+   "delta": -0.0,
+   "ci95": [
+    -1e-05,
+    0.0
+   ]
+  }
+ },
+ "nano_diag__uded_dev__ort_int8_minmax": {
+  "ods": 0.7307,
+  "ois": 0.7621,
+  "ap": 0.67459,
+  "ods_threshold": 0.07,
+  "ods_recall": 0.61142,
+  "ods_precision": 0.9078,
+  "vs_torch_fp32": {
+   "delta": -0.02992,
+   "ci95": [
+    -0.04486,
+    -0.01623
+   ]
+  }
+ },
+ "nano_diag__uded_dev__ort_int8_convonly_headsfp": {
+  "ods": 0.72188,
+  "ois": 0.75885,
+  "ap": 0.67247,
+  "ods_threshold": 0.07,
+  "ods_recall": 0.61068,
+  "ods_precision": 0.88259,
+  "vs_torch_fp32": {
+   "delta": -0.03874,
+   "ci95": [
+    -0.05622,
+    -0.01855
+   ]
+  }
+ },
+ "nano_diag__uded_dev__ort_int8_pct_convonly_headsfp": {
+  "ods": 0.73341,
+  "ois": 0.76428,
+  "ap": 0.67718,
+  "ods_threshold": 0.05,
+  "ods_recall": 0.64375,
+  "ods_precision": 0.8521,
+  "vs_torch_fp32": {
+   "delta": -0.02721,
+   "ci95": [
+    -0.04498,
+    -0.01439
+   ]
+  }
+ }
+}

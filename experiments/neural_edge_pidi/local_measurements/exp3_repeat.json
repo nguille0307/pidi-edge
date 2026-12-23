@@ -1,0 +1,179 @@
+{
+ "rounds": 15,
+ "ms": {
+  "1": {
+   "pidi-nano/torch": {
+    "median": 1105.3,
+    "q1": 1103.9,
+    "q3": 1109.9,
+    "min": 1103.5
+   },
+   "pidi-nano/ort": {
+    "median": 632.7,
+    "q1": 631.7,
+    "q3": 635.6,
+    "min": 629.7
+   },
+   "pidi-small/torch": {
+    "median": 1718.5,
+    "q1": 1710.3,
+    "q3": 1721.0,
+    "min": 1707.6
+   },
+   "pidi-small/ort": {
+    "median": 1258.1,
+    "q1": 1255.9,
+    "q3": 1267.7,
+    "min": 1246.7
+   },
+   "teed/torch": {
+    "median": 836.4,
+    "q1": 834.0,
+    "q3": 840.0,
+    "min": 830.9
+   },
+   "teed/ort": {
+    "median": 713.9,
+    "q1": 710.8,
+    "q3": 717.8,
+    "min": 703.3
+   }
+  },
+  "6": {
+   "pidi-nano/torch": {
+    "median": 692.7,
+    "q1": 690.5,
+    "q3": 694.7,
+    "min": 678.3
+   },
+   "pidi-nano/ort": {
+    "median": 296.8,
+    "q1": 292.6,
+    "q3": 300.5,
+    "min": 287.4
+   },
+   "pidi-small/torch": {
+    "median": 924.8,
+    "q1": 917.6,
+    "q3": 927.8,
+    "min": 904.5
+   },
+   "pidi-small/ort": {
+    "median": 535.7,
+    "q1": 532.2,
+    "q3": 542.8,
+    "min": 526.9
+   },
+   "teed/torch": {
+    "median": 347.1,
+    "q1": 339.1,
+    "q3": 353.4,
+    "min": 334.7
+   },
+   "teed/ort": {
+    "median": 506.5,
+    "q1": 498.0,
+    "q3": 509.5,
+    "min": 478.7
+   }
+  }
+ },
+ "before_block": {
+  "1": {
+   "other_cores": 0.78,
+   "free_ram_gb": 8.04,
+   "quiet": true
+  },
+  "6": {
+   "other_cores": 0.63,
+   "free_ram_gb": 7.3,
+   "quiet": true
+  }
+ },
+ "other_cores_per_round": {
+  "1": [
+   0.74,
+   0.72,
+   0.59,
+   0.68,
+   0.61,
+   0.58,
+   0.65,
+   0.94,
+   0.62,
+   0.55,
+   0.63,
+   0.73,
+   0.65,
+   0.71,
+   0.76
+  ],
+  "6": [
+   0.78,
+   1.08,
+   1.16,
+   0.95,
+   0.96,
+   0.76,
+   0.92,
+   0.92,
+   0.9,
+   0.91,
+   0.97,
+   0.65,
+   0.6,
+   1.21,
+   0.97
+  ]
+ },
+ "profile_ms": {
+  "teed/1t": {
+   "Conv": 190.2,
+   "DepthToSpace": 165.5,
+   "Log": 139.4,
+   "ReorderOutput": 55.4,
+   "ReduceSum": 34.9,
+   "ReorderInput": 25.5,
+   "Sigmoid": 23.1,
+   "ConvTranspose": 22.7,
+   "Add": 20.5,
+   "Mul": 19.3,
+   "Tanh": 17.5,
+   "MaxPool": 1.8
+  },
+  "teed/6t": {
+   "DepthToSpace": 214.4,
+   "Conv": 73.2,
+   "ReorderOutput": 57.7,
+   "Log": 41.3,
+   "ConvTranspose": 26.2,
+   "ReorderInput": 22.6,
+   "Add": 18.1,
+   "Mul": 15.5,
+   "ReduceSum": 13.8,
+   "Sigmoid": 11.3,
+   "Tanh": 7.1,
+   "MaxPool": 1.2
+  },
+  "pidi-nano/1t": {
+   "Conv": 527.9,
+   "ReorderOutput": 51.3,
+   "Upsample": 22.3,
+   "Relu": 16.6,
+   "MaxPool": 11.8,
+   "ReorderInput": 4.4,
+   "Mul": 3.1,
+   "Concat": 0.5
+  },
+  "pidi-nano/6t": {
+   "Conv": 209.4,
+   "ReorderOutput": 57.8,
+   "Relu": 12.7,
+   "Upsample": 7.7,
+   "MaxPool": 4.9,
+   "ReorderInput": 3.9,
+   "Mul": 2.3,
+   "Concat": 0.8
+  }
+ }
+}

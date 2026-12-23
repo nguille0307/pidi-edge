@@ -1,0 +1,178 @@
+{
+  "built_at": "2026-12-22T02:12:17.332567+00:00",
+  "controls": {
+    "w1_port_wd0": "audit_pidinet_recipe_40k",
+    "w1_reflect": "r_bsds_voc21_40k",
+    "w1_selfdistill": "r_bsds_voc21_40k",
+    "w1_slim": "r_biped_40k",
+    "w1_voc_official": "r_bsds_voc21_40k"
+  },
+  "kind": "w1",
+  "lanes": [
+    [
+      "w1_selfdistill",
+      "w1_reflect"
+    ],
+    [
+      "w1_port_wd0",
+      "w1_voc_official",
+      "w1_slim"
+    ]
+  ],
+  "max_hours": 10.0,
+  "recipe": {
+    "data": {
+      "biped": "BIPEDv2 human train (160)",
+      "bsds500": "consensus eta 0.3 train (200)",
+      "bsds_mix": 0.5
+    },
+    "loss": "RCF weighted BCE on 6 maps + 0.3 Tanimoto",
+    "optim": {
+      "batch": 8,
+      "crop": 320,
+      "lr": 0.002,
+      "schedule": "cosine",
+      "warmup": "5 %",
+      "weight_decay": 0.0001
+    },
+    "overrides": {
+      "base": {
+        "color_stem": false,
+        "side_channels": 24
+      },
+      "nano": {
+        "color_stem": false,
+        "side_channels": 8
+      },
+      "small": {
+        "color_stem": false,
+        "side_channels": 12
+      }
+    }
+  },
+  "recipe_sha256": "9af7a80fd4e78bf952af83c473ac4ddded9b2f2b33cd8adf9c593f419875061f",
+  "runs": [
+    {
+      "amp": true,
+      "augment": "full",
+      "batch": 8,
+      "bsds_mix": 1.0,
+      "checkpoint_every": 10000,
+      "crop": 320,
+      "lr": 0.005,
+      "name": "w1_port_wd0",
+      "optimizer": "adam_step",
+      "overrides": {
+        "color_stem": false,
+        "crisp_head": false,
+        "side_channels": 12
+      },
+      "prefetch": true,
+      "resume_every": 250,
+      "seed": 0,
+      "steps": 40000,
+      "tanimoto_weight": 0.0,
+      "variant": "small",
+      "weight_decay": 0.0
+    },
+    {
+      "amp": true,
+      "augment": "full",
+      "batch": 8,
+      "bsds_mix": 0.5876831408398971,
+      "checkpoint_every": 10000,
+      "crop": 320,
+      "lr": 0.002,
+      "mix_per_sample": true,
+      "name": "w1_voc_official",
+      "overrides": {
+        "color_stem": false,
+        "crisp_head": false,
+        "side_channels": 12
+      },
+      "prefetch": true,
+      "resume_every": 250,
+      "seed": 0,
+      "steps": 40000,
+      "variant": "small",
+      "voc_augment": "flip",
+      "voc_mix": 0.41231685916010286
+    },
+    {
+      "amp": true,
+      "augment": "full_reflect",
+      "batch": 8,
+      "bsds_mix": 0.6666666666666666,
+      "checkpoint_every": 10000,
+      "crop": 320,
+      "lr": 0.002,
+      "name": "w1_reflect",
+      "overrides": {
+        "color_stem": false,
+        "crisp_head": false,
+        "side_channels": 12
+      },
+      "prefetch": true,
+      "resume_every": 250,
+      "seed": 0,
+      "steps": 40000,
+      "variant": "small",
+      "voc_mix": 0.3333333333333333
+    },
+    {
+      "amp": true,
+      "augment": "full",
+      "batch": 8,
+      "bsds_mix": 0.6666666666666666,
+      "checkpoint_every": 10000,
+      "checkpoint_weights": "raw",
+      "crop": 320,
+      "ema_decay": 0.9995,
+      "lr": 0.002,
+      "name": "w1_selfdistill",
+      "overrides": {
+        "color_stem": false,
+        "crisp_head": false,
+        "side_channels": 12
+      },
+      "prefetch": true,
+      "resume_every": 250,
+      "seed": 0,
+      "self_distill": 0.8,
+      "self_distill_mode": "replace",
+      "steps": 40000,
+      "variant": "small",
+      "voc_mix": 0.3333333333333333
+    },
+    {
+      "amp": true,
+      "augment": "rot90",
+      "batch": 8,
+      "bsds_mix": 0.0,
+      "checkpoint_every": 10000,
+      "crop": 320,
+      "lr": 0.002,
+      "name": "w1_slim",
+      "overrides": {
+        "color_stem": false,
+        "crisp_head": false,
+        "pool_first_side": true,
+        "side_channels": 8,
+        "width": 32,
+        "widths": [
+          32,
+          64,
+          96,
+          96
+        ]
+      },
+      "prefetch": true,
+      "resume_every": 250,
+      "seed": 0,
+      "steps": 40000,
+      "variant": "small"
+    }
+  ],
+  "version": "pidi-kaggle-plan-v1",
+  "voc_tar_sha256": "1af4189cbe44323ab212bff7afbc7d0f55a267cc191eb3aac911037887e5c7d4"
+}
