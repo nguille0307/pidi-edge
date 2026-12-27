@@ -1,0 +1,47 @@
+{
+  "cpu": "AMD64 Family 26 Model 96 Stepping 0, AuthenticAMD",
+  "created": "2026-12-26T16:52:08.350954+00:00",
+  "input": [
+    720,
+    1280
+  ],
+  "models": {
+    "c_biped_s0": {
+      "checkpoint": "state_040000.pt",
+      "max_gap_to_pytorch": 2.1159648895263672e-05,
+      "ms_1t": {
+        "median": 1805.5,
+        "q1": 1782.9,
+        "q3": 1833.3
+      },
+      "ms_6t": {
+        "median": 677.2,
+        "q1": 666.7,
+        "q3": 706.1
+      },
+      "parameters": 189043,
+      "sha256": "6c3e005984dafc8fa9126aadc6240f635b443793ead852c0675a69ae10a3ed16"
+    },
+    "w1_slim": {
+      "checkpoint": "state_040000.pt",
+      "max_gap_to_pytorch": 5.930662155151367e-06,
+      "ms_1t": {
+        "median": 905.2,
+        "q1": 889.9,
+        "q3": 921.8
+      },
+      "ms_6t": {
+        "median": 366.8,
+        "q1": 363.0,
+        "q3": 373.4
+      },
+      "parameters": 132585,
+      "sha256": "c8dd924811606c40175a60df00fdb039651aacf58b5b9dc982163652e75e2940"
+    }
+  },
+  "onnxruntime": "1.29.0",
+  "rounds": 30,
+  "slim_is_faster": true,
+  "torch": "2.10.0+cpu",
+  "warmup": 3
+}

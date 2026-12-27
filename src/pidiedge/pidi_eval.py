@@ -286,6 +286,20 @@ def multi_seed_bootstrap(ours: list[np.ndarray], rival: np.ndarray, resamples: i
             "rival_ods": rival_ods, "resamples": resamples, "images": n, "verdict": verdict(low, high)}
 
 
+def control_bootstrap(controls: list[np.ndarray], candidate: np.ndarray, resamples: int = 1000, seed: int = 0) -> dict:
+    """Wave 1: ΔODS = candidate − mean ODS of its control runs (same recipe, several seeds).
+
+    The mirror image of :func:`multi_seed_bootstrap`: the images are drawn once per resample
+    and every run re-picks its own ODS threshold. ``control_spread`` is how far the controls
+    are from each other, i.e. how much the score moves when nothing changes but the seed.
+    """
+    flipped = multi_seed_bootstrap(controls, candidate, resamples, seed)
+    low, high = flipped["ci95"]
+    return {"delta": -flipped["delta"], "ci95": [-high, -low], "ods_candidate": flipped["rival_ods"],
+            "ods_controls": flipped["seed_ods"], "control_spread": max(flipped["seed_ods"]) - min(flipped["seed_ods"]),
+            "resamples": resamples, "images": flipped["images"]}
+
+
 def verdict(low: float, high: float) -> str:
     """Pre-registered wording: the 95 % interval entirely above 0, entirely below 0, or straddling it."""
     if low > 0:

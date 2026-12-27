@@ -47,7 +47,7 @@ ODS (0 to 1, higher is better) on tests opened once; mean of 3 seeds (2 for Base
   test for us, because 25 of its 29 images guided our development.
 - The network is PiDiNet's; only the training differs.
 
-**First version, still being improved (December 2026).** Five improvement runs are prepared and not launched. The
+**First version (December 2026).** Five more training runs were done after the test and none was adopted. The
 conclusions, the pre-registration record and a script that recomputes the test results are in the
 [GitHub repository](https://github.com/nguille0307/pidi-edge).
 

@@ -1,5 +1,5 @@
 {
-  "built_at": "2026-12-22T02:12:17.332567+00:00",
+  "built_at": "2026-12-24T21:25:49.558340+00:00",
   "controls": {
     "w1_port_wd0": "audit_pidinet_recipe_40k",
     "w1_reflect": "r_bsds_voc21_40k",
@@ -10,16 +10,22 @@
   "kind": "w1",
   "lanes": [
     [
+      "c_bsds_s0",
+      "w1_voc_official",
       "w1_selfdistill",
-      "w1_reflect"
+      "w1_port_wd0"
     ],
     [
-      "w1_port_wd0",
-      "w1_voc_official",
-      "w1_slim"
+      "c_biped_s0",
+      "w1_slim",
+      "w1_reflect",
+      "c_bsds_s1",
+      "c_biped_s1"
     ]
   ],
   "max_hours": 10.0,
+  "min_gpus": 2,
+  "min_quota_hours": 10.0,
   "recipe": {
     "data": {
       "biped": "BIPEDv2 human train (160)",
@@ -169,6 +175,88 @@
       "prefetch": true,
       "resume_every": 250,
       "seed": 0,
+      "steps": 40000,
+      "variant": "small"
+    },
+    {
+      "amp": true,
+      "augment": "full",
+      "batch": 8,
+      "bsds_mix": 0.6666666666666666,
+      "checkpoint_every": 10000,
+      "crop": 320,
+      "lr": 0.002,
+      "name": "c_bsds_s0",
+      "overrides": {
+        "color_stem": false,
+        "crisp_head": false,
+        "side_channels": 12
+      },
+      "prefetch": true,
+      "resume_every": 250,
+      "seed": 0,
+      "steps": 40000,
+      "variant": "small",
+      "voc_mix": 0.3333333333333333
+    },
+    {
+      "amp": true,
+      "augment": "full",
+      "batch": 8,
+      "bsds_mix": 0.6666666666666666,
+      "checkpoint_every": 10000,
+      "crop": 320,
+      "lr": 0.002,
+      "name": "c_bsds_s1",
+      "overrides": {
+        "color_stem": false,
+        "crisp_head": false,
+        "side_channels": 12
+      },
+      "prefetch": true,
+      "resume_every": 250,
+      "seed": 1,
+      "steps": 40000,
+      "variant": "small",
+      "voc_mix": 0.3333333333333333
+    },
+    {
+      "amp": true,
+      "augment": "rot90",
+      "batch": 8,
+      "bsds_mix": 0.0,
+      "checkpoint_every": 10000,
+      "crop": 320,
+      "lr": 0.002,
+      "name": "c_biped_s0",
+      "overrides": {
+        "color_stem": false,
+        "crisp_head": false,
+        "side_channels": 12
+      },
+      "prefetch": true,
+      "resume_every": 250,
+      "seed": 0,
+      "steps": 40000,
+      "variant": "small"
+    },
+    {
+      "amp": true,
+      "augment": "rot90",
+      "batch": 8,
+      "bsds_mix": 0.0,
+      "checkpoint_every": 10000,
+      "crop": 320,
+      "lr": 0.002,
+      "name": "c_biped_s1",
+      "overrides": {
+        "color_stem": false,
+        "crisp_head": false,
+        "side_channels": 12
+      },
+      "prefetch": true,
+      "resume_every": 250,
+      "seed": 1,
       "steps": 40000,
       "variant": "small"
     }

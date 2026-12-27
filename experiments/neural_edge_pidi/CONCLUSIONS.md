@@ -59,12 +59,27 @@ validation. That does **not** make us faster than TEED: TEED takes 347.1 ms in P
 ONNX Runtime include 214.4 ms in an operation that does nothing (`PixelShuffle(1)`).
 
 A narrower Small (132,585 parameters instead of 189,043) takes 271.0 ms against 528.9 ms. Those runs used
-random weights, so they show speed and say nothing about accuracy.
+random weights, so they show speed and say nothing about accuracy. Wave 1, below, has the trained version.
 
-## Next: wave 1, prepared and not launched
+## Wave 1: nothing adopted (2026-12-26)
 
 Five runs, each changing one thing against an existing control, with the pass rule written before training
 (`README.md` in this folder, section "Ola 1", and `plans/w1.json`):
+
+Result, one seed each, difference against the mean of two retrained controls:
+
+| Run | Result | Verdict |
+|---|---|---|
+| `w1_port_wd0` | BSDS val 0.7606 (it was 0.7102) | confirmed: the low score came from our bug |
+| `w1_voc_official` | BSDS val +0.0022 [−0.0010, +0.0057] | does not pass |
+| `w1_reflect` | BSDS val −0.0015 [−0.0051, +0.0019] | does not pass |
+| `w1_selfdistill` | BSDS val −0.0043 [−0.0074, −0.0014] | worse; the idea is closed |
+| `w1_slim` | BIPEDv2 val −0.0031 [−0.0050, −0.0012]; 905 ms against 1,806 ms (ONNX Runtime, 1 thread) | passes at the limit; treated as inconclusive |
+
+The lower bound of `w1_slim` is −0.004997 against a margin of −0.005. Other bootstrap draws fall on either side, and it
+fails the first margin, 0.003. We are not repeating it for now, so it is not adopted and the released models do not change.
+
+The rules, as fixed before training:
 
 | Run | Change | Passes if |
 |---|---|---|
@@ -72,7 +87,11 @@ Five runs, each changing one thing against an existing control, with the pass ru
 | `w1_voc_official` | VOC used the way PiDiNet does | BSDS val +0.003 and the interval above 0 |
 | `w1_reflect` | mirrored photo instead of black borders | same |
 | `w1_selfdistill` | self-distillation that replaces the label in every output | same |
-| `w1_slim` | the narrower Small | BIPEDv2 val interval above −0.003, UDED-dev drop of at most 0.003, and faster |
+| `w1_slim` | the narrower Small | BIPEDv2 val interval above −0.005, UDED-dev drop of at most 0.005, and faster |
+
+Amended on 2026-12-24, before any training: the two controls are trained again next to the candidates, with two seeds
+each (nine runs in total), because the old ones came from another platform. The margin of `w1_slim` went from 0.003 to
+0.005: with the old one, a model identical to its control would have failed most of the time.
 
 The rejected ideas were not going to be retuned; `w1_selfdistill` departs from that because the first version
 did not reproduce the published method. One seed adopts nothing: whatever passes is repeated with two more.

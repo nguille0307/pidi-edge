@@ -9,7 +9,7 @@ What it checks (no dataset or GPU needed):
 2. Every ODS / OIS / AP / threshold in ``test/results.json`` is recomputed from those counts.
 3. Every claim (A1–A4, S1–S2) is recomputed with the same paired bootstrap (1,000
    resamples, seed 0) and must equal ``results.json`` exactly.
-4. The validation-stage decisions (E1–E8, audit, R1) are recomputed from
+4. The validation-stage decisions (E1–E8, audit, R1, wave 1) are recomputed from
    ``records/<kind>/counts`` and must equal the saved ``scores.json`` / ``decision_*.json``.
 
 Then it writes ``numbers.json``: one named entry per number (value + source) that the
@@ -187,6 +187,8 @@ def check_val(numbers: Numbers, problems: list) -> None:
                     numbers.add(f"val.{kind}.{key}.{set_name}.{metric}", row[set_name].get(metric),
                                 f"records/{kind}/scores.json")
         for decision in sorted(kind_dir.glob("decision*.json")):
+            if decision.name == "decision_w1.json":  # several controls per candidate: see check_w1
+                continue
             saved = load(decision)
             base = saved["baseline"].split("/train/")[1].split("/", 1)[0], saved["baseline"].split("::")[1]
             cand = saved["candidate"].split("/train/")[1].split("/", 1)[0], saved["candidate"].split("::")[1]
@@ -249,6 +251,59 @@ def check_val(numbers: Numbers, problems: list) -> None:
                             numbers.add(f"bench.{name}.{side}.{metric}", value, f"records/bench/{path.name}")
 
 
+# ------------------------------------------------------------------------------ wave 1
+def check_w1(numbers: Numbers, problems: list) -> None:
+    """Wave 1 (after the test, validation only): every interval against the mean of two retrained controls."""
+    path = RECORDS / "w1" / "decision_w1.json"
+    if not path.exists():
+        problems.append("records/w1 missing: wave 1 not checked")
+        return
+    saved = load(path)
+    where = "records/w1/decision_w1.json"
+
+    def counts(run: str, set_name: str, kind: str = "w1"):
+        return _val_counts(kind, f"{run}/state_040000", set_name)
+
+    def compare(got: dict, row: dict, what: str) -> None:
+        same(got["delta"], row["delta"], f"{what}/delta", problems)
+        for i in range(2):
+            same(got["ci95"][i], row["ci95"][i], f"{what}/ci95[{i}]", problems)
+        numbers.add(f"{what}.delta", row["delta"], where)
+        numbers.add(f"{what}.ci_low", row["ci95"][0], where)
+        numbers.add(f"{what}.ci_high", row["ci95"][1], where)
+
+    for run, verdict in saved["verdicts"].items():
+        if verdict["rule"] == "check":
+            same(pe.ods_of(counts(run, "bsds_val")), verdict["ods"], f"w1.{run}.ods", problems)
+            numbers.add(f"w1.{run}.bsds_val.ods", verdict["ods"], where)
+            if verdict["passes"] != (verdict["ods"] >= 0.745):
+                problems.append(f"{run}: the verdict does not follow from the rule")
+            continue
+        family = "c_biped" if verdict["rule"] == "N" else "c_bsds"
+        for set_name, row in verdict["sets"].items():
+            controls = [counts(f"{family}_s{seed}", set_name) for seed in (0, 1)]
+            compare(pe.control_bootstrap(controls, counts(run, set_name), row["resamples"]), row, f"w1.{run}.{set_name}")
+        sets = verdict["sets"]
+        if verdict["rule"] == "M":
+            passes = sets["bsds_val"]["delta"] >= 0.003 and sets["bsds_val"]["ci95"][0] > 0
+        else:
+            passes = (sets["biped2_val"]["ci95"][0] > -0.005 and sets["uded_dev"]["delta"] >= -0.005
+                      and saved["speed"]["slim_is_faster"])
+        if verdict["passes"] != passes:
+            problems.append(f"{run}: the verdict does not follow from the rule")
+    for family, old, set_name in (("c_bsds", "r_bsds_voc21_40k", "bsds_val"), ("c_biped", "r_biped_40k", "biped2_val")):
+        first = counts(f"{family}_s0", set_name)
+        noise = saved["noise"][family]
+        compare(pe.paired_bootstrap(first, counts(f"{family}_s1", set_name)), noise["seed_1_minus_seed_0"],
+                f"w1.{family}.seed_1_minus_seed_0")
+        compare(pe.paired_bootstrap(counts(old, set_name, "r1"), first), noise["kaggle_minus_colab"],
+                f"w1.{family}.kaggle_minus_colab")
+    for model, row in saved["speed"]["models"].items():
+        for threads in ("ms_1t", "ms_6t"):
+            numbers.add(f"w1.speed.{model}.{threads}", row[threads]["median"], where)
+    numbers.add("w1.hours", load(RECORDS / "w1" / "verification.json")["total_hours"], "records/w1/verification.json")
+
+
 # ------------------------------------------------------------------ local measurements
 LOCAL = HERE / "local_measurements"
 # (name, file, path inside the JSON): measurements without retraining quoted in CONCLUSIONS.md.
@@ -294,7 +349,8 @@ def check_local(numbers: Numbers, problems: list) -> None:
         problems.append("surround inhibition: expected six settings, all below the baseline")
     numbers.add("local.surround_best.bsds_val.delta", max(surround.values()), "local_measurements/exp5.json, best of six")
     # wave 1: decision thresholds and the slim model's size (tests/test_pidi_wave1.py checks the size on the model)
-    for name, value in (("w1.rule_m.min_delta", 0.003), ("w1.port_wd0.min_ods", 0.745), ("w1.slim.parameters", 132_585)):
+    for name, value in (("w1.rule_m.min_delta", 0.003), ("w1.rule_n.margin", 0.005),
+                        ("w1.port_wd0.min_ods", 0.745), ("w1.slim.parameters", 132_585)):
         numbers.add(name, value, "pre-registration, README.md section 'Ola 1'")
 
 
@@ -387,6 +443,7 @@ def main() -> int:
         check_provenance(problems)
         check_test(numbers, problems)
         check_val(numbers, problems)
+        check_w1(numbers, problems)
         check_local(numbers, problems)
         (HERE / "numbers.json").write_text(json.dumps(numbers.items, indent=1, sort_keys=True, ensure_ascii=False) + "\n",
                                            encoding="utf-8")

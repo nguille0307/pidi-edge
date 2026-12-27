@@ -1,4 +1,4 @@
-// PiDi-Edge paper (draft). Compile from the repository root:
+// PiDi-Edge paper. Compile from the repository root:
 //   typst compile --root . paper/paper.typ paper/paper.pdf
 // Every result below is read from numbers.json at compile time (written by verify.py, which
 // recomputes the accuracy numbers from the committed per-image counts). Unknown keys stop the
@@ -82,7 +82,7 @@
   #v(-0.75em)
   #text(font: sans, size: 11.2pt)[Same architecture as PiDiNet, one recipe per dataset, and a pre-registered\ one-shot test against PiDiNet and TEED]
   #v(-0.35em)
-  #small[Nelson Guillermo Sanchez Beard #h(0.7em) · #h(0.7em) Draft, December 2026 #h(0.7em) · #h(0.7em) #link("https://github.com/nguille0307/pidi-edge")[github.com/nguille0307/pidi-edge]]
+  #small[Nelson Guillermo Sanchez Beard, independent researcher #h(0.7em) · #h(0.7em) December 2026 #h(0.7em) · #h(0.7em) #link("https://github.com/nguille0307/pidi-edge")[github.com/nguille0307/pidi-edge]]
 ]
 
 #let card(c, big, what) = block(width: 100%, height: 1.75cm, inset: (x: 8pt, y: 7pt), fill: tint, stroke: (left: 2.5pt + c))[
@@ -399,12 +399,28 @@ ours does not.
 
 #run[A withdrawn comparison] We ported the optimizer and loss of PiDiNet to our pipeline, and the port was wrong: it averaged the
 cross-entropy over pixels, where PiDiNet sums it, but kept the L2 penalty of Adam, and most weights collapsed to
-zero. The final runs use AdamW (decoupled weight decay) and are not affected.
+zero. The final runs use AdamW (decoupled weight decay) and are not affected. With the penalty removed, the port goes from
+#n("val.audit.audit_pidinet_recipe_40k/state_040000.bsds_val.ods") to #n("w1.w1_port_wd0.bsds_val.ods") on BSDS val without
+VOC (Small, one seed), level with our BSDS recipe, which uses VOC
+(#n("val.w1.c_bsds_s0/state_040000.bsds_val.ods") and #n("val.w1.c_bsds_s1/state_040000.bsds_val.ods"), two seeds). We
+therefore do not claim that our recipe is better than theirs.
+
+#run[After the test] We pre-registered four more changes to Small and trained them on the training split, one seed each,
+against two retrained controls; they were judged on validation only. Three aimed at BSDS val and failed: VOC sampled and
+augmented as in PiDiNet, #sn("w1.w1_voc_official.bsds_val.delta") #ci("w1.w1_voc_official.bsds_val")\; mirrored instead of
+black borders, #sn("w1.w1_reflect.bsds_val.delta") #ci("w1.w1_reflect.bsds_val")\; and self-distillation in every output,
+#sn("w1.w1_selfdistill.bsds_val.delta") #ci("w1.w1_selfdistill.bsds_val"). The fourth, a narrower Small with
+#ni("w1.slim.parameters") parameters, takes #ni("w1.speed.w1_slim.ms_1t") ms instead of #ni("w1.speed.c_biped_s0.ms_1t") ms
+(ONNX Runtime, 1 thread) and changes BIPEDv2 val by #sn("w1.w1_slim.biped2_val.delta") #ci("w1.w1_slim.biped2_val"). It
+meets its non-inferiority margin of #n("w1.rule_n.margin", d: 3) only at the limit: the lower bound is
+#n("w1.w1_slim.biped2_val.ci_low", d: 6), other bootstrap draws fall on either side, and it fails the margin of 0.003 that we
+had set first and widened before training. We treat it as inconclusive. Nothing was adopted, and the released models are unchanged.
 
 = Limitations
 
-#run[The cause of the BSDS deficit is open] The main suspect is our use of VOC (labels, augmentation, mixing): without VOC
-our Small reaches the BSDS-val level that PiDiNet reports, but VOC helps us less than it helps their full-size model.
+#run[The cause of the BSDS deficit is open] The main suspect is VOC: without it our Small reaches the BSDS-val level
+that PiDiNet reports, but VOC helps us less than it helps their full-size model. Sampling and augmenting VOC as they do gave no
+conclusive gain (Section 6). Our VOC labels, rebuilt from the annotations, were not tested separately.
 
 #run[Two factors against TEED] Network and recipe both differ; we did not separate them, nor ablate the parts of the
 final recipes.
@@ -418,7 +434,7 @@ used for tuning.
 
 The repository contains the code, training plans, split manifests with SHA-256 hashes (no images), validation
 records, pre-registration history, per-image test counts, hashes of the 18 final checkpoints and a demo.
-`verify.py` recomputes all scores, claims and screening decisions from the counts and writes `numbers.json`, from
+`verify.py` recomputes all scores, claims, screening decisions and post-test runs from the counts and writes `numbers.json`, from
 which this paper reads its results, tables and plots when compiled.
 
 #let row(name, key, split) = (

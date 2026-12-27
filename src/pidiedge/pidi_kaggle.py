@@ -278,6 +278,8 @@ def run_lanes(code: Path, input_root: Path, work: Path, plan_name: str, code_sha
     if device == "cuda" and not torch.cuda.is_available():
         raise RuntimeError("this kernel needs the GPU")
     gpus = torch.cuda.device_count() if device == "cuda" else 1
+    if device == "cuda" and gpus < plan.get("min_gpus", 1):  # in a row they would not fit in one Kaggle session
+        raise RuntimeError(f"this plan needs {plan['min_gpus']} GPUs and the machine has {gpus}")
     out = work / plan_name
     out.mkdir(parents=True, exist_ok=True)
     started, waiting, running, exits = time.time(), list(range(len(plan["lanes"]))), {}, {}
@@ -334,7 +336,8 @@ def main(code: Path, input_root: Path, work: Path, plan_name: str, code_sha: str
     if plan["version"] != PLAN_VERSION:
         raise RuntimeError(f"unknown plan version {plan['version']}")
     if lane is not None:
-        plan["runs"] = [spec for spec in plan["runs"] if spec["name"] in plan["lanes"][lane]]
+        specs = {spec["name"]: spec for spec in plan["runs"]}
+        plan["runs"] = [specs[name] for name in plan["lanes"][lane]]  # in the lane's own order
     summary_name = "summary.json" if lane is None else f"summary_lane{lane}.json"
     if device == "cuda" and not torch.cuda.is_available():
         raise RuntimeError("this kernel needs the GPU")

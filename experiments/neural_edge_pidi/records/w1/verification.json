@@ -1,0 +1,22 @@
+{
+  "code_manifest_ok": true,
+  "code_manifest_sha256": "682adfdacd27c35d6c9a41affd2489affb337be10f91b8e606e04343deb57c25",
+  "files": 59,
+  "gpu": "Tesla T4",
+  "hashes_ok": true,
+  "runs_failed": [],
+  "runs_ok": [
+    "w1_port_wd0",
+    "w1_voc_official",
+    "w1_reflect",
+    "w1_selfdistill",
+    "w1_slim",
+    "c_bsds_s0",
+    "c_bsds_s1",
+    "c_biped_s0",
+    "c_biped_s1"
+  ],
+  "step_scale_1": true,
+  "t4": true,
+  "total_hours": 8.536
+}

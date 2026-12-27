@@ -3,9 +3,9 @@
 > **Try it in your browser:** [the demo on Hugging Face](https://huggingface.co/spaces/guille0307/pidi-edge). The models run on
 > your device, so your image is not uploaded.
 >
-> **Status (December 2026): first version, still being improved.** The results below come from the single
-> opening of the official tests and do not change. Five improvement runs are pre-registered and have not been
-> launched (see [`CONCLUSIONS.md`](experiments/neural_edge_pidi/CONCLUSIONS.md)).
+> **Status (December 2026): first version.** The results below come from the single opening of the official
+> tests and do not change. Five more pre-registered runs were trained afterwards and none was adopted
+> (see [`CONCLUSIONS.md`](experiments/neural_edge_pidi/CONCLUSIONS.md)).
 
 Lightweight edge detectors (Nano / Small / Base) with the exact architecture and cost of
 PiDiNet-Tiny / -Small / PiDiNet, trained with per-dataset recipes and compared against the
@@ -37,9 +37,10 @@ follow below; the whole pre-registration history is in
   PiDiNet on BSDS500 (at the same cost). The network is PiDiNet's, so the BSDS gap is training and data.
 - Two earlier statements were corrected: the comparison with PiDiNet's own recipe is **withdrawn** (our copy
   of it had a bug), and 25 of UDED's 29 images guided our development, so it is not a clean test.
-- The next five training runs are pre-registered and built, but **not launched**.
+- Five more runs were trained after the test and judged on validation only. **None was adopted.** With our bug fixed,
+  the copy of PiDiNet's recipe is level with ours on BSDS validation, so we do not claim a better recipe.
 
-The reasons, the ideas that failed and the planned experiments are in
+The reasons, the ideas that failed and the results of those runs are in
 [`CONCLUSIONS.md`](experiments/neural_edge_pidi/CONCLUSIONS.md).
 
 ## All test scores
@@ -159,8 +160,8 @@ source there or in `external_numbers.json` (values quoted from other papers).
 |---|---|
 | `src/pidiedge/` | model (`pidi_edge.py`), data, training, evaluator (`pidi_eval.py`, validated against the MATLAB BSDS benchmark) |
 | `experiments/neural_edge_pidi/manage.py` | every step: data manifests, Colab/Kaggle packages, scoring, rival maps, the one-shot test, latency |
-| `experiments/neural_edge_pidi/CONCLUSIONS.md` | conclusions, corrections, failed ideas and next steps; `INFORME.md` and `MEJORAS_V2.md` have the full reports (Spanish) |
-| `experiments/neural_edge_pidi/plans/` | frozen training plans (E1–E9) and the plan of wave 1 (`w1.json`, not launched) |
+| `experiments/neural_edge_pidi/CONCLUSIONS.md` | conclusions, corrections, failed ideas and wave 1; `INFORME.md` and `MEJORAS_V2.md` have the full reports (Spanish) |
+| `experiments/neural_edge_pidi/plans/` | frozen training plans (E1–E9) and the plan of wave 1 (`w1.json`) |
 | `experiments/neural_edge_pidi/local_measurements/` | speed and ablation measurements without retraining |
 | `experiments/neural_edge_pidi/splits/` | frozen split manifests with per-file SHA-256 (no images) |
 | `experiments/neural_edge_pidi/records/` | validation-stage scores, decisions, training verification and counts |

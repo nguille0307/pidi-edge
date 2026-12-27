@@ -923,10 +923,55 @@ Todas las corridas son Small, solo train, 40.000 pasos y semilla 0. Cada una cop
 
 **Desviación declarada.** Al cerrar E4–E8 escribimos que esas ideas no se reajustarían. `w1_selfdistill` se aparta de ese compromiso. Motivo: E4 no reproducía el método, porque sumaba la señal del profesor a una sola salida en vez de reemplazar la etiqueta en todas, y duraba 10.000 pasos. Es el último intento: si no pasa, la idea se cierra.
 
-**Diferencia de plataforma.** Los controles se entrenaron en Colab (T4) y la ola 1 corre en Kaggle (T4). Las versiones de software de cada corrida quedan en `environment*.json`. Los controles no se repiten; la ola 4 sí los entrena en la misma plataforma que el finalista.
+**Diferencia de plataforma** (sustituido por la enmienda del 24 de diciembre, más abajo)**.** Los controles se entrenaron en Colab (T4) y la ola 1 corre en Kaggle (T4). Las versiones de software de cada corrida quedan en `environment*.json`. Los controles no se repiten; la ola 4 sí los entrena en la misma plataforma que el finalista.
 
 **Orden de lanzamiento en Kaggle.** Cada paso se niega a seguir si falta el anterior:
 1. `upload-code`: sube este código exacto al dataset privado.
 2. `launch voc-pack`: en CPU y sin gastar cuota de GPU, descarga VOC 2010 y PASCAL-Context, comprueba que son los mismos archivos que usó el control y empaqueta los bordes. Las fotos no pasan por este PC.
-3. `launch train-w1`: entrena en dos T4 a la vez, un proceso por GPU. Si solo hay una, van en fila.
-4. `fetch-train w1`, `score-train w1 --last-only` y `compare-train`.
+3. `launch train-w1check` y `fetch-train w1check`: ensayo en Kaggle, las mismas nueve corridas con 300 pasos.
+4. `launch train-w1`: entrena en dos T4 a la vez, un proceso por GPU.
+5. `fetch-train w1`, `score-train w1 --last-only`, `speed-w1` y `decide-w1`.
+
+### Enmienda del 2026-12-24 (antes de entrenar nada)
+
+Al auditar la medición aparecieron tres problemas del texto del 21 de diciembre. Se corrigen aquí, antes de lanzar. **Donde esta enmienda contradice lo anterior, manda la enmienda.** Los cinco cambios que se prueban siguen siendo los mismos.
+
+**1. Los controles se entrenan otra vez, en la misma sesión de Kaggle.** Los antiguos salieron de Colab con otras versiones (torch 2.14.1 y cuDNN 9.29; en Kaggle, torch 2.11.0 y cuDNN 9.27) y `r_bsds_voc21_40k` se interrumpió y reanudó. Comparar contra ellos mezclaría la mejora con el cambio de plataforma. Se añaden cuatro corridas: `c_bsds_s0` y `c_bsds_s1` (copia de `r_bsds_voc21_40k`, semillas 0 y 1), `c_biped_s0` y `c_biped_s1` (copia de `r_biped_40k`). Total: nueve corridas. `w1_port_wd0` no necesita control nuevo porque su umbral es absoluto.
+
+**2. Contra qué se compara.** Δ = ODS del candidato − media de sus dos controles de Kaggle. El bootstrap sortea las mismas fotos para los tres y vuelve a elegir el umbral de cada uno.
+- **Regla M:** no cambia (Δ ≥ +0,003 en BSDS val y todo el IC por encima de 0). Si los dos controles difieren entre sí más de 0,003, un «no pasa» se informa como **no decidido**.
+- **Regla N:** el margen pasa de 0,003 a **0,005**, tanto para el límite inferior del IC en BIPEDv2 val como para la caída en UDED-dev. Motivo: el IC entre modelos parecidos mide ±0,0036 a ±0,0065 en BIPEDv2 val, así que con 0,003 un modelo *idéntico* al control pasaría solo un 20 % de las veces. Con 0,005 pasa cerca del 50 %, y uno que pierda 0,005 de verdad, un 2 %. `decide-w1` publica también qué habría dicho la regla antigua. La exigencia de velocidad no cambia.
+
+**3. Lo que estas reglas pueden y no pueden ver** (simulado con el ruido medido entre semillas y entre fotos):
+
+| Mejora real en BSDS val | Probabilidad de pasar la regla M |
+|---|---|
+| 0 (falso positivo) | 6 % |
+| +0,003 | 44 % |
+| +0,005 | 79 % |
+| +0,008 | 99 % |
+
+Son tres candidatos con regla M y comparten controles, así que la probabilidad de que alguno pase por suerte es mayor que ese 6 % (hasta un 17 % si fueran independientes). Por eso una semilla sigue sin adoptar nada. «No pasa» tampoco significa «no sirve»: una mejora de +0,003 se escapa más de la mitad de las veces.
+
+**Se informa siempre:** la diferencia entre semillas del control y la diferencia Kaggle − Colab de la misma receta y semilla.
+
+**Seguros del lanzamiento.** `launch train-w1` se niega si quedan menos de 10 h de cuota, si el ensayo de este código exacto no pasó o si proyecta más de 10 h por carril. El kernel se detiene si la máquina no tiene dos GPU. Cada carril empieza por un control. `decide-w1` no decide nada si falta alguna corrida o falla algún hash.
+
+**Comprobado antes de lanzar.** El código actual reproduce bit a bit los primeros pasos de los tres controles entrenados con el código antiguo. Al volver a puntuar los tres controles antiguos (5 fotos de cada set de validación) salen los mismos conteos.
+
+### Resultado de la ola 1 (2026-12-26)
+
+Nueve de nueve corridas completas (T4x2, 8,54 h, hashes correctos). Salida: `train/w1/output_20261226T153306Z`; veredictos en `decision_w1.json`. **Con una semilla no se adopta nada.**
+
+| Corrida | Set que decide | Δ [IC 95 %] | Veredicto |
+|---|---|---|---|
+| `w1_port_wd0` | BSDS val | ODS 0,7606 (umbral 0,745; antes 0,7102) | comprobado: el fallo era nuestro `weight_decay` |
+| `w1_voc_official` | BSDS val | +0,0022 [−0,0010, +0,0057] | no pasa |
+| `w1_reflect` | BSDS val | −0,0015 [−0,0051, +0,0019] | no pasa |
+| `w1_selfdistill` | BSDS val | −0,0043 [−0,0074, −0,0014] | no pasa y empeora; la idea se cierra |
+| `w1_slim` | BIPEDv2 val | −0,0031 [−0,0050, −0,0012]; UDED-dev −0,0007 | **pasa por el límite**; con la regla del 21 de diciembre no pasaba |
+
+- **Ruido:** entre semillas del control, +0,0009 en BSDS val y +0,0004 en BIPEDv2 val. Kaggle − Colab, −0,0007 y +0,0010. Los controles son estables, así que los «no pasa» no quedan como «no decidido».
+- **Velocidad de `w1_slim`** (ONNX Runtime, 1280×720, pesos entrenados, mediana): 905 ms frente a 1.806 con 1 hilo y 367 frente a 677 con 6.
+- **El pase de `w1_slim` es frágil.** El límite inferior es −0,004997 y el margen −0,005. Al repetir el bootstrap con 20 sorteos distintos (diagnóstico posterior, no cambia el veredicto) solo pasa en 8; con los 20.000 remuestreos juntos el límite es −0,00502. Además, todo el intervalo está por debajo de 0: la pérdida de precisión existe, aunque es pequeña.
+- **Receta de PiDiNet corregida (exploratorio, sin regla previa).** Solo con BSDS llega a 0,7606, frente a 0,7562 de nuestra receta solo con BSDS (`audit_ours_bsds_full_40k`, entrenada en Colab): +0,0043 [−0,0009, +0,0094]. No hay base para decir que nuestra receta es mejor en BSDS.

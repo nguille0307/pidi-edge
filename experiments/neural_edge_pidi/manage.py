@@ -505,12 +505,39 @@ def command_upload_code(_args: argparse.Namespace) -> int:
     return 0
 
 
+def _gpu_quota() -> tuple[float, str]:
+    """Remaining weekly GPU hours of the account and when they are renewed (UTC)."""
+    text = kaggle("quota", "--format", "json").stdout
+    gpu = next(row for row in json.loads(text[text.index("["):]) if row["resource"] == "GPU")  # a notice may come first
+    return float(gpu["remaining"].rstrip("h")), gpu["refreshAt"]
+
+
+def _check_wave1_launch(kind: str, code_sha: str) -> None:
+    """Wave 1 only starts with quota for the whole session and after a rehearsal of this exact build."""
+    plan = json.loads((PLANS / f"{kind}.json").read_text(encoding="utf-8"))
+    remaining, refresh = _gpu_quota()
+    if remaining < plan["min_quota_hours"]:
+        raise SystemExit(f"{remaining:.2f} h of GPU quota left and {kind} needs {plan['min_quota_hours']} h; "
+                         f"it is renewed at {refresh} UTC")
+    if kind == "w1":
+        done = sorted((TRAIN_RUNS / "w1check").glob("output_*/verification.json"))
+        report = json.loads(done[-1].read_text()) if done else {}
+        if not report.get("ready_for_full") or report.get("code_manifest_sha256") != code_sha:
+            raise SystemExit("the rehearsal of this exact build has not passed: "
+                             "launch train-w1check and then fetch-train w1check")
+
+
 def command_launch(args: argparse.Namespace) -> int:
+    built = json.loads((HERE / "build_manifest.json").read_text())
+    if args.kind == "train-w1check" and _launched(args.kind):  # a rehearsal can be repeated after a rebuild
+        record = RUNS / args.kind / "launch_attempt.json"
+        old = json.loads(record.read_text())["build"]["code_manifest_sha256"]
+        if old != built["code_manifest_sha256"]:
+            record.rename(record.with_name(f"launch_attempt_{old[:12]}.json"))
     if _launched(args.kind):
         raise SystemExit(f"{args.kind} was already launched; see {RUNS / args.kind}")
-    built = json.loads((HERE / "build_manifest.json").read_text())
     if args.kind.startswith("train-") or args.kind == "voc-pack":
-        kind = built.get("kind") if args.kind == "voc-pack" else args.kind.removeprefix("train-")
+        kind = built.get("kind") if args.kind == "voc-pack" else args.kind.removeprefix("train-").removesuffix("check")
         smoke = HERE / f"smoke_train_{kind}.json"
         if built.get("kind") != kind:
             raise SystemExit(f"the current build is {built.get('kind')!r}; run build-train {kind} first")
@@ -522,7 +549,11 @@ def command_launch(args: argparse.Namespace) -> int:
         for source in json.loads((KERNELS / args.kind / "kernel-metadata.json").read_text())["kernel_sources"]:
             if "COMPLETE" not in kaggle("kernels", "status", source).stdout:
                 raise SystemExit(f"{source} has not finished: its output is an input of {args.kind}")
+        if args.kind in ("train-w1", "train-w1check"):
+            _check_wave1_launch(args.kind.removeprefix("train-"), built["code_manifest_sha256"])
     result = kaggle("kernels", "push", "-p", str(KERNELS / args.kind))
+    if "successfully pushed" not in result.stdout:  # Kaggle can refuse a push and still exit with 0
+        raise SystemExit(f"Kaggle did not accept {args.kind}:\n{result.stdout}\n{result.stderr}")
     record = {"launched_at": now(), "slug": KERNEL_SLUGS[args.kind], "stdout": result.stdout.strip(),
               "build": json.loads((HERE / "build_manifest.json").read_text())}
     (RUNS / args.kind).mkdir(parents=True, exist_ok=True)
@@ -1215,7 +1246,7 @@ RECIPE = {
     },
 }
 PLANS = HERE / "plans"
-TRAIN_KINDS = ("probe", "diag", "final", "w1")
+TRAIN_KINDS = ("probe", "diag", "final", "w1", "w1check")
 KERNEL_SLUGS.update({f"train-{k}": f"{OWNER}/neural-edge-pidi-train-{k}" for k in TRAIN_KINDS})
 KERNEL_SLUGS["voc-pack"] = f"{OWNER}/neural-edge-pidi-voc-pack"
 TRAIN_RUNS = RUNS / "train"
@@ -1462,6 +1493,11 @@ W1_SLIM = {"color_stem": False, "crisp_head": False, "width": 32, "widths": [32,
            "side_channels": 8, "pool_first_side": True}
 
 
+W1_CONTROLS = {"c_bsds": "r_bsds_voc21_40k", "c_biped": "r_biped_40k"}
+W1_CHECK_STEPS = 300
+W1_SESSION_HOURS = 10.0  # longest lane we accept to launch; Kaggle stops a session at 12 h
+
+
 def _wave1_plan(args: argparse.Namespace) -> dict:
     """Wave 1 (pre-registered 2026-12-21, README "Ola 1"): each run = its control + one change."""
     controls = {r["name"]: r for kind in ("audit", "r1")
@@ -1478,11 +1514,22 @@ def _wave1_plan(args: argparse.Namespace) -> dict:
         "w1_slim": ("r_biped_40k", {"overrides": W1_SLIM}),
     }
     runs = [{**controls[control], **change, "name": name} for name, (control, change) in changes.items()]
+    # Amendment of 2026-12-24: the controls are trained again next to the candidates, with two seeds.
+    runs += [{**controls[control], "name": f"{name}_s{seed}", "seed": seed}
+             for name, control in W1_CONTROLS.items() for seed in (0, 1)]
     if any(run["steps"] != args.steps for run in runs):
         raise SystemExit("wave 1 runs as long as its controls (--steps 40000)")
     return {"runs": runs, "max_hours": args.max_hours, "controls": {n: c for n, (c, _) in changes.items()},
-            "lanes": [["w1_selfdistill", "w1_reflect"], ["w1_port_wd0", "w1_voc_official", "w1_slim"]],
-            "voc_tar_sha256": _control_voc_tar()}
+            # a control first in each lane: without it nothing can be decided
+            "lanes": [["c_bsds_s0", "w1_voc_official", "w1_selfdistill", "w1_port_wd0"],
+                      ["c_biped_s0", "w1_slim", "w1_reflect", "c_bsds_s1", "c_biped_s1"]],
+            "min_gpus": 2, "min_quota_hours": 10.0, "voc_tar_sha256": _control_voc_tar()}
+
+
+def _wave1_check_plan(plan: dict) -> dict:
+    """Rehearsal on Kaggle: the same nine runs for 300 steps, to check speed, memory, inputs and outputs."""
+    runs = [{**run, "steps": W1_CHECK_STEPS, "checkpoint_every": W1_CHECK_STEPS} for run in plan["runs"]]
+    return {**plan, "kind": "w1check", "runs": runs, "max_hours": 1.0, "min_quota_hours": 1.0, "rehearsal_of": "w1"}
 
 
 def _plan(kind: str, args: argparse.Namespace) -> dict:
@@ -1535,12 +1582,16 @@ def command_build_train(args: argparse.Namespace) -> int:
     kind = args.kind
     if _launched(f"train-{kind}"):
         raise SystemExit(f"train-{kind} was already launched; refusing to rebuild it")
+    if kind == "w1check":
+        raise SystemExit("the rehearsal is built together with the plan: run build-train w1")
     if not (SPLITS / "biped2" / "train.jsonl").exists():
         raise SystemExit("run data-biped2 first")
     plan = {"version": "pidi-kaggle-plan-v1", "kind": kind, "recipe": RECIPE, "recipe_sha256": _recipe_sha(),
             "built_at": now(), **_plan(kind, args)}
     PLANS.mkdir(exist_ok=True)
     (PLANS / f"{kind}.json").write_text(dump(plan), encoding="utf-8")
+    if kind == "w1":  # both plans go in the same frozen code, so the rehearsal runs what will be launched
+        (PLANS / "w1check.json").write_text(dump(_wave1_check_plan(plan)), encoding="utf-8")
     manifest, code_sha = _freeze_code()
     (CODE / "dataset-metadata.json").write_text(dump({
         "id": CODE_DATASET, "title": "Neural Edge PiDi code",
@@ -1574,6 +1625,13 @@ def command_build_train(args: argparse.Namespace) -> int:
             "enable_gpu": False, "enable_internet": True, "dataset_sources": [CODE_DATASET], "kernel_sources": [],
         }), encoding="utf-8")
     (kernel / "kernel-metadata.json").write_text(dump(metadata), encoding="utf-8")
+    if kind == "w1":
+        twin = KERNELS / "train-w1check"
+        twin.mkdir(parents=True, exist_ok=True)
+        (twin / "run.py").write_text(TRAIN_RUN.format(code_sha=code_sha, code_dataset=CODE_DATASET, plan="w1check"),
+                                     encoding="utf-8")
+        (twin / "kernel-metadata.json").write_text(dump({
+            **metadata, "id": KERNEL_SLUGS["train-w1check"], "title": "Neural Edge PiDi train w1check"}), encoding="utf-8")
     report = {"built_at": now(), "kind": kind, "code_manifest_sha256": code_sha, "files": len(manifest),
               "plan_sha256": sha(PLANS / f"{kind}.json"), "recipe_sha256": _recipe_sha(),
               "run_py_sha256": sha(kernel / "run.py"), "runs": [r["name"] for r in plan["runs"]]}
@@ -1628,7 +1686,7 @@ def command_smoke_train(args: argparse.Namespace) -> int:
     from pidiedge.pidi_edge import build_pidi_edge
 
     built = json.loads((HERE / "build_manifest.json").read_text())
-    kind = built["kind"]
+    kind = args.plan or built["kind"]
     kernel = _load_kernel(f"train-{kind}")
     with tempfile.TemporaryDirectory() as tmp:
         inputs, work = Path(tmp) / "input", Path(tmp) / "working"
@@ -1681,6 +1739,20 @@ def _records_v2(split: str) -> list[dict]:
     return [json.loads(line) for line in lines if line.strip()]
 
 
+def _project_full_session(summary: dict, full: dict, checks: dict) -> dict:
+    """From the rehearsal's speed: how long each lane of the full plan would take, and whether to launch it."""
+    speed = {r["name"]: r["steps_per_second"] for r in summary["runs"] if r.get("steps_per_second")}
+    steps = {r["name"]: r["steps"] for r in full["runs"]}
+    complete = set(speed) == set(steps) and not checks["runs_failed"]
+    start = summary.get("data_seconds", 0.0) / 3600
+    lanes = [round(start + sum(steps[n] / speed[n] for n in lane) / 3600, 2) for lane in full["lanes"]] \
+        if complete else None
+    good = all(checks[k] for k in ("hashes_ok", "t4", "code_manifest_ok", "step_scale_1"))
+    return {"projected_lane_hours": lanes, "gpus": summary.get("gpus"),
+            "ready_for_full": bool(good and lanes and max(lanes) <= W1_SESSION_HOURS
+                                   and (summary.get("gpus") or 0) >= full["min_gpus"])}
+
+
 def command_fetch_train(args: argparse.Namespace) -> int:
     """Download a training kernel's output into runs/neural_edge_pidi/train/<kind>/ and verify it."""
     kind = args.kind
@@ -1698,7 +1770,9 @@ def command_fetch_train(args: argparse.Namespace) -> int:
               "step_scale_1": summary["step_scale"] == 1.0,
               "runs_ok": [r["name"] for r in summary["runs"] if "error" not in r and "skipped" not in r],
               "runs_failed": [r["name"] for r in summary["runs"] if "error" in r or "skipped" in r],
-              "total_hours": summary.get("total_hours")}
+              "total_hours": summary.get("total_hours"), "code_manifest_sha256": env["code_manifest_sha256"]}
+    if kind == "w1check":
+        checks |= _project_full_session(summary, json.loads((PLANS / "w1.json").read_text(encoding="utf-8")), checks)
     (target / "verification.json").write_text(dump(checks), encoding="utf-8")
     print(dump(checks))
     for row in summary["runs"]:
@@ -1888,6 +1962,286 @@ def command_compare_train(args: argparse.Namespace) -> int:
     print(dump(report))
     if args.save:
         Path(args.save).write_text(dump(report), encoding="utf-8")
+    return 0
+
+
+# ------------------------------------------------------------- wave 1: speed and decision
+W1_COLAB_CONTROLS = {"c_bsds": ("r1", "r_bsds_voc21_40k"), "c_biped": ("r1", "r_biped_40k")}  # the Colab runs
+W1_MARGIN = 0.005      # amendment of 2026-12-24, rule N
+W1_PORT_MIN_ODS = 0.745
+
+
+def _latest(kind: str) -> Path:
+    found = sorted((TRAIN_RUNS / kind).glob("output_*"))
+    if not found:
+        raise SystemExit(f"no output of {kind}: run fetch-train first")
+    return found[-1]
+
+
+def command_speed_w1(args: argparse.Namespace) -> int:
+    """Trained slim Small against its control in ONNX Runtime: 1280×720, 1 and 6 threads, interleaved."""
+    import numpy as np
+    import onnxruntime as ort
+    import torch
+
+    from pidiedge.pidi_edge import build_pidi_edge, reparameterize
+
+    class Exported(torch.nn.Module):
+        def __init__(self, model):
+            super().__init__()
+            self.model = model
+
+        def forward(self, x):
+            return self.model.forward_export(x)
+
+    root = Path(args.dir) if args.dir else _latest("w1")
+    x = np.random.default_rng(0).random((1, 3, 720, 1280), np.float32)
+    report = {"created": now(), "cpu": platform.processor(), "onnxruntime": ort.__version__, "torch": torch.__version__,
+              "input": [720, 1280], "warmup": args.warmup, "rounds": args.rounds, "models": {}}
+    with tempfile.TemporaryDirectory() as tmp:
+        for name in ("c_biped_s0", "w1_slim"):
+            path = sorted((root / args.kind / "runs" / name).glob("state_*.pt"))[-1]
+            state = torch.load(path, map_location="cpu", weights_only=False)
+            model = build_pidi_edge(state["variant"], **state["overrides"])
+            model.load_state_dict(state["model"])
+            model = reparameterize(model.eval()).eval()
+            target = Path(tmp) / f"{name}.onnx"
+            with torch.inference_mode():
+                torch.onnx.export(Exported(model), (torch.rand(1, 3, 320, 320),), str(target), input_names=["x"],
+                                  output_names=["y"], dynamic_axes={"x": {2: "h", 3: "w"}, "y": {2: "h", 3: "w"}},
+                                  opset_version=18, dynamo=False)
+                expected = model(torch.from_numpy(x)).numpy()
+            session = ort.InferenceSession(str(target), providers=["CPUExecutionProvider"])
+            gap = float(np.abs(session.run(None, {"x": x})[0] - expected).max())
+            if gap > 1e-4:
+                raise SystemExit(f"{name}: the ONNX model differs from PyTorch by {gap:.1e}")
+            report["models"][name] = {"checkpoint": path.name, "sha256": sha(path), "max_gap_to_pytorch": gap,
+                                      "parameters": sum(p.numel() for p in model.parameters())}
+        for threads in (1, 6):
+            sessions = {}
+            for name in report["models"]:
+                options = ort.SessionOptions()
+                options.intra_op_num_threads, options.inter_op_num_threads = threads, 1
+                sessions[name] = ort.InferenceSession(str(Path(tmp) / f"{name}.onnx"), options,
+                                                      providers=["CPUExecutionProvider"])
+            times = {name: [] for name in sessions}
+            for turn in range(args.warmup + args.rounds):
+                for name in (list(sessions) if turn % 2 else list(sessions)[::-1]):  # neither model always goes first
+                    started = time.perf_counter()
+                    sessions[name].run(None, {"x": x})
+                    if turn >= args.warmup:
+                        times[name].append(1000 * (time.perf_counter() - started))
+            for name, values in times.items():
+                q1, median, q3 = (round(float(v), 1) for v in np.percentile(values, [25, 50, 75]))
+                report["models"][name][f"ms_{threads}t"] = {"median": median, "q1": q1, "q3": q3}
+            del sessions
+    models = report["models"]
+    report["slim_is_faster"] = all(models["w1_slim"][k]["median"] < models["c_biped_s0"][k]["median"]
+                                   for k in ("ms_1t", "ms_6t"))
+    (root / "speed_w1.json").write_text(dump(report), encoding="utf-8")
+    print(dump(report))
+    return 0
+
+
+def _w1_decisions(load, speed: dict | None, resamples: int = 1000) -> dict:
+    """Every pre-registered verdict of wave 1. ``load(run, set)`` returns the saved per-image counts."""
+    from pidiedge import pidi_eval as pe
+
+    bsds, biped = ("c_bsds_s0", "c_bsds_s1"), ("c_biped_s0", "c_biped_s1")
+    sets = ("bsds_val", "biped2_val", "uded_dev")
+
+    def against(controls, run):
+        return {s: pe.control_bootstrap([load(c, s) for c in controls], load(run, s), resamples) for s in sets}
+
+    # What the score moves when nothing changes: another seed, and the Colab run of the same recipe and seed.
+    noise = {family: {"seed_1_minus_seed_0": pe.paired_bootstrap(load(pair[0], s), load(pair[1], s), resamples),
+                      "kaggle_minus_colab": pe.paired_bootstrap(load(W1_COLAB_CONTROLS[family][1], s), load(pair[0], s),
+                                                                resamples)}
+             for family, pair, s in (("c_bsds", bsds, "bsds_val"), ("c_biped", biped, "biped2_val"))}
+    steady = {family: abs(rows["seed_1_minus_seed_0"]["delta"]) <= PREREG_MIN_GAIN for family, rows in noise.items()}
+    verdicts = {}
+    for run in ("w1_voc_official", "w1_reflect", "w1_selfdistill"):  # rule M
+        rows = against(bsds, run)
+        target = rows["bsds_val"]
+        passed = target["delta"] >= PREREG_MIN_GAIN and target["ci95"][0] > 0
+        verdicts[run] = {"rule": "M", "passes": bool(passed), "sets": rows,
+                         "note": None if passed or steady["c_bsds"] else "undecided: the controls differ by more than the gain"}
+    rows = against(biped, "w1_slim")  # rule N
+    accurate = rows["biped2_val"]["ci95"][0] > -W1_MARGIN and rows["uded_dev"]["delta"] >= -W1_MARGIN
+    verdicts["w1_slim"] = {
+        "rule": "N", "sets": rows, "accuracy_ok": bool(accurate), "speed_ok": speed and speed["slim_is_faster"],
+        "passes": None if speed is None else bool(accurate and speed["slim_is_faster"]),
+        "passes_the_first_version_of_the_rule": bool(rows["biped2_val"]["ci95"][0] > -PREREG_MAX_DROP
+                                                     and rows["uded_dev"]["delta"] >= -PREREG_MAX_DROP)}
+    ods = float(pe.ods_of(load("w1_port_wd0", "bsds_val")))
+    verdicts["w1_port_wd0"] = {"rule": "check", "ods": ods, "passes": ods >= W1_PORT_MIN_ODS}
+    return {"noise": noise, "controls_are_steady": steady, "verdicts": verdicts,
+            "adopted": [], "next": "whatever passes is repeated with seeds 1 and 2 (wave 4); one seed adopts nothing"}
+
+
+def command_decide_w1(args: argparse.Namespace) -> int:
+    """Apply the wave-1 rules to the scored output, all at once, and write the report."""
+    root = Path(args.dir) if args.dir else _latest("w1")
+    checks = json.loads((root / "verification.json").read_text())
+    if not (checks["hashes_ok"] and checks["t4"] and checks["code_manifest_ok"] and checks["step_scale_1"]):
+        raise SystemExit("the output did not pass fetch-train: nothing is decided on it")
+    if checks["runs_failed"]:
+        raise SystemExit(f"unfinished runs, nothing is decided: {checks['runs_failed']}")
+    colab = {run: _latest(kind) for kind, run in W1_COLAB_CONTROLS.values()}
+
+    def load(run, name):
+        return _counts(f"{colab.get(run, root)}::{run}/state_040000", name)
+
+    speed_path = root / "speed_w1.json"
+    speed = json.loads(speed_path.read_text()) if speed_path.exists() else None
+    report = {"created": now(), "output": root.name, "code_manifest_sha256": checks["code_manifest_sha256"],
+              "rules": "README.md, section 'Ola 1' (2026-12-21, amended 2026-12-24)", "speed": speed,
+              **_w1_decisions(load, speed, args.resamples)}
+    (root / "decision_w1.json").write_text(dump(report), encoding="utf-8")
+    for run, row in report["verdicts"].items():
+        target = row.get("sets", {}).get("biped2_val" if run == "w1_slim" else "bsds_val")
+        detail = f"{target['delta']:+.4f} [{target['ci95'][0]:+.4f}, {target['ci95'][1]:+.4f}]" if target else f"{row['ods']:.4f}"
+        print(f"{run}: {detail} passes={row['passes']} {row.get('note') or ''}")
+    print(dump({"controls_are_steady": report["controls_are_steady"], "report": str(root / "decision_w1.json")}))
+    return 0
+
+
+# ------------------------------------------------------------- wave 1: the whole launch, step by step
+W1_NOT_BEFORE = datetime(2026, 12, 25, 21, 0, tzinfo=timezone.utc)  # agreed start time
+
+
+def _say(text: str) -> None:
+    line = f"{datetime.now():%Y-%m-%d %H:%M:%S} {text}"
+    print(line, flush=True)
+    RUNS.mkdir(parents=True, exist_ok=True)
+    with open(RUNS / "run_w1.log", "a", encoding="utf-8") as log:
+        log.write(line + "\n")
+
+
+def _wait_kernel(kind: str, hours: float, every: float) -> None:
+    """Wait for a Kaggle kernel; a failed query is repeated, a failed kernel stops everything."""
+    limit, last = time.time() + 3600 * hours, None
+    while time.time() < limit:
+        text = kaggle("kernels", "status", KERNEL_SLUGS[kind], check=False).stdout
+        status = text.split("KernelWorkerStatus.")[-1].split('"')[0].strip() if "KernelWorkerStatus." in text else "unknown"
+        if status != last:
+            _say(f"{kind}: {status}")
+            last = status
+        if status == "COMPLETE":
+            return
+        if status.startswith(("ERROR", "CANCEL")):
+            raise SystemExit(f"{kind} ended as {status}: read its log on Kaggle before going on")
+        time.sleep(every)
+    raise SystemExit(f"{kind} did not finish in {hours} h")
+
+
+def _wait_code_dataset(code_sha: str, minutes: float = 30, every: float = 30) -> None:
+    """A new dataset version takes a while to be served; a kernel started before would mount the old code."""
+    limit = time.time() + 60 * minutes
+    while time.time() < limit:
+        with tempfile.TemporaryDirectory() as tmp:
+            kaggle("datasets", "download", CODE_DATASET, "-f", "CODE_SHA256.json", "-p", tmp, "-o", "-q", check=False)
+            served = Path(tmp) / "CODE_SHA256.json"
+            if served.exists() and sha(served) == code_sha:
+                return
+        time.sleep(every)
+    raise SystemExit("Kaggle is still not serving the uploaded code")
+
+
+def _only_one_run_w1():
+    """Hold a lock file while run-w1 works; the system releases it if the process dies."""
+    RUNS.mkdir(parents=True, exist_ok=True)
+    handle = open(RUNS / "run_w1.lock", "a+")
+    try:
+        if sys.platform == "win32":
+            import msvcrt
+
+            handle.seek(0)
+            msvcrt.locking(handle.fileno(), msvcrt.LK_NBLCK, 1)
+        else:
+            import fcntl
+
+            fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except OSError:
+        handle.close()
+        raise SystemExit("run-w1 is already working in another process: see run_w1.log") from None
+    return handle
+
+
+def command_run_w1(args: argparse.Namespace) -> int:
+    """Everything from the upload to the verdicts. Each finished step is skipped, so it can be started again."""
+    with _only_one_run_w1():
+        return _run_w1(args)
+
+
+def _run_w1(args: argparse.Namespace) -> int:
+    if datetime.now(timezone.utc) < W1_NOT_BEFORE:
+        raise SystemExit(f"not before {W1_NOT_BEFORE.astimezone():%Y-%m-%d %H:%M} (local time)")
+    built = json.loads((HERE / "build_manifest.json").read_text())
+    code_sha = built["code_manifest_sha256"]
+    if built.get("kind") != "w1" or sha(CODE / "CODE_SHA256.json") != code_sha:
+        raise SystemExit("the current build is not wave 1")
+    changed = [n for n, v in json.loads((CODE / "CODE_SHA256.json").read_text()).items() if sha(CODE / n) != v]
+    if changed:
+        raise SystemExit(f"code/ changed after the build: {changed[:3]}")
+
+    def launch(kind):
+        command_launch(argparse.Namespace(kind=kind))
+        _say(f"{kind}: launched")
+
+    decided = sorted((TRAIN_RUNS / "w1").glob("output_*/decision_w1.json"))
+    if decided:
+        print(f"wave 1 is already decided: {decided[-1]}")
+        return 0
+
+    def fetched(kind):
+        done = sorted((TRAIN_RUNS / kind).glob("output_*/verification.json"))
+        return json.loads(done[-1].read_text()) if done else None
+
+    uploaded = HERE / "uploaded_code.json"
+    if not uploaded.exists() or json.loads(uploaded.read_text())["code_manifest_sha256"] != code_sha:
+        _say(f"uploading the code {code_sha[:12]}")
+        command_upload_code(args)
+    _wait_code_dataset(code_sha)
+    _say("Kaggle serves this exact code")
+    if not _launched("voc-pack"):
+        launch("voc-pack")
+    _wait_kernel("voc-pack", 3, args.every)
+
+    check = fetched("w1check")
+    if not check or check["code_manifest_sha256"] != code_sha:
+        record = RUNS / "train-w1check" / "launch_attempt.json"
+        if not record.exists() or json.loads(record.read_text())["build"]["code_manifest_sha256"] != code_sha:
+            _say(f"GPU quota before the rehearsal: {_gpu_quota()[0]:.2f} h")
+            launch("train-w1check")
+        _wait_kernel("train-w1check", 2, args.every)
+        command_fetch_train(argparse.Namespace(kind="w1check"))
+        check = fetched("w1check")
+        _say(f"GPU quota after the rehearsal: {_gpu_quota()[0]:.2f} h (session: {check['total_hours']} h)")
+    _say(f"rehearsal: ready={check['ready_for_full']}, lanes {check['projected_lane_hours']} h, GPUs {check['gpus']}")
+    if not check["ready_for_full"]:
+        raise SystemExit("the rehearsal did not pass: the full training is not launched")
+    if args.only_check:
+        return 0
+
+    if not _launched("train-w1"):
+        need = json.loads((PLANS / "w1.json").read_text(encoding="utf-8"))["min_quota_hours"]
+        limit = time.time() + 3600 * args.quota_wait_hours
+        while (quota := _gpu_quota())[0] < need:
+            if time.time() > limit:
+                raise SystemExit(f"still {quota[0]:.2f} h of quota; it should have been renewed at {quota[1]} UTC")
+            _say(f"{quota[0]:.2f} h of quota left, {need} h needed; renewed at {quota[1]} UTC")
+            time.sleep(args.quota_every)
+        _say(f"GPU quota before training: {quota[0]:.2f} h")
+        launch("train-w1")
+    _wait_kernel("train-w1", 13, args.every)
+    if not fetched("w1") and command_fetch_train(argparse.Namespace(kind="w1")):
+        raise SystemExit("the downloaded output did not verify")
+    _say(f"GPU quota after training: {_gpu_quota()[0]:.2f} h")
+    for step in (["score-train", "w1", "--last-only"], ["speed-w1"], ["decide-w1"]):
+        _say(" ".join(step))
+        subprocess.run([sys.executable, "-P", str(HERE / "manage.py"), *step], check=True)
+    _say("wave 1 finished: see decision_w1.json")
     return 0
 
 
@@ -2984,6 +3338,7 @@ def main() -> int:
     st = sub.add_parser("smoke-train", help="dry-run the current train kernel on CPU")
     st.add_argument("--step-scale", type=float, default=0.01)
     st.add_argument("--keep", action="store_true", help="copy the output to runs/.../train/smoke/")
+    st.add_argument("--plan", choices=("w1check",), help="the other plan of the same build (default: the one built)")
     st.set_defaults(func=command_smoke_train)
     ft = sub.add_parser("fetch-train", help="download + verify a training kernel's output")
     ft.add_argument("kind", choices=TRAIN_KINDS)
@@ -3017,6 +3372,22 @@ def main() -> int:
     fc.add_argument("--partial", action="store_true", help="import the finished runs of an interrupted plan")
     fc.add_argument("folder")
     fc.set_defaults(func=command_fetch_colab)
+    sp_ = sub.add_parser("speed-w1", help="wave 1: trained slim Small vs its control in ONNX Runtime")
+    sp_.add_argument("--dir", help="output_* folder (default: the latest of w1)")
+    sp_.add_argument("--kind", default="w1", choices=("w1", "w1check"))
+    sp_.add_argument("--rounds", type=int, default=30)
+    sp_.add_argument("--warmup", type=int, default=3)
+    sp_.set_defaults(func=command_speed_w1)
+    rw_ = sub.add_parser("run-w1", help="wave 1 from the upload to the verdicts; start it again to resume")
+    rw_.add_argument("--every", type=float, default=60, help="seconds between status queries")
+    rw_.add_argument("--only-check", action="store_true", help="stop after the rehearsal on Kaggle")
+    rw_.add_argument("--quota-every", type=float, default=300)
+    rw_.add_argument("--quota-wait-hours", type=float, default=8)
+    rw_.set_defaults(func=command_run_w1)
+    de_ = sub.add_parser("decide-w1", help="wave 1: every pre-registered verdict at once")
+    de_.add_argument("--dir", help="output_* folder (default: the latest of w1)")
+    de_.add_argument("--resamples", type=int, default=1000)
+    de_.set_defaults(func=command_decide_w1)
     cmp_ = sub.add_parser("compare-train", help="pre-registered paired-bootstrap decision between two checkpoints")
     cmp_.add_argument("baseline", help="<output dir>::<run>/<state stem>")
     cmp_.add_argument("candidate", help="<output dir>::<run>/<state stem>")
