@@ -3,6 +3,8 @@
 > **Try it in your browser:** [the demo on Hugging Face](https://huggingface.co/spaces/guille0307/pidi-edge). The models run on
 > your device, so your image is not uploaded.
 >
+> **Read the paper:** [preprint on Zenodo](https://doi.org/10.5281/zenodo.25703664), DOI `10.5281/zenodo.25703664`.
+>
 > **Status (December 2026): first version.** The results below come from the single opening of the official
 > tests and do not change. Five more pre-registered runs were trained afterwards and none was adopted
 > (see [`CONCLUSIONS.md`](experiments/neural_edge_pidi/CONCLUSIONS.md)).
@@ -167,7 +169,7 @@ source there or in `external_numbers.json` (values quoted from other papers).
 | `experiments/neural_edge_pidi/records/` | validation-stage scores, decisions, training verification and counts |
 | `experiments/neural_edge_pidi/test/` | test lock, results, latency, rival-map hashes, weight hashes, counts |
 | `docs/` | `demo.gif` (the animation above), the interactive `demo.html` it is rendered from (English/Spanish), and the two scripts that regenerate the GIF |
-| `paper/` | the paper (Typst); every number is read from `numbers.json` at compile time: `typst compile --root . paper/paper.typ`. Figure 1 comes from `experiments/neural_edge_pidi/make_qualitative.py` |
+| `paper/` | the source of [the paper](https://doi.org/10.5281/zenodo.25703664) (Typst); every number is read from `numbers.json` at compile time: `typst compile --root . paper/paper.typ`. Figure 1 comes from `experiments/neural_edge_pidi/make_qualitative.py` |
 | `space_web/` | Hugging Face Space: a static page that runs the models in the browser; `python space_web/build_web.py <dir>` exports the weights to ONNX, checks them against PyTorch and assembles it |
 | `space/` | the demo as a Gradio app for local use; `python space/build_space.py <dir>` assembles it with the weights |
 | `PROVENANCE.json` | lab SHA-256 of every copied file and the two text substitutions applied. Three modules changed after training to add wave 1; the exact code that trained the released models is at commit `a25c2f9` |
